@@ -1,0 +1,43 @@
+from fastapi import FastAPI
+from database.db import Base, engine, SessionLocal
+from models import User, Concept, Submission, Mastery
+from routes.auth_routes import router as auth_router
+from routes.concept_routes import router as concept_router
+from routes.learning_routes import router as learning_router
+from services.seed_service import seed_concepts
+from routes.submission_routes import router as submission_router
+
+
+# Create all database tables
+Base.metadata.create_all(bind=engine)
+
+# Initialize FastAPI app
+app = FastAPI(
+    title="Adaptive Tutor API",
+    description="API for adaptive learning platform",
+    version="1.0.0"
+)
+
+
+# Startup event to seed database
+@app.on_event("startup")
+def startup_seed():
+    """Seed the database with initial data on application startup."""
+    db = SessionLocal()
+    try:
+        seed_concepts(db)
+    finally:
+        db.close()
+
+
+# Include routers
+app.include_router(auth_router)
+app.include_router(concept_router)
+app.include_router(learning_router)
+app.include_router(submission_router)
+
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint to verify API is running."""
+    return {"status": "running"}

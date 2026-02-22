@@ -1,0 +1,21 @@
+ 
+# Python
+venv/
+project/
+__pycache__/
+*.pyc
+
+# Environment
+project
+
+# Java temp
+temp_code/
+*.class
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
