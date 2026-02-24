@@ -10,6 +10,7 @@ from models.concept import Concept
 
 router = APIRouter()
 
+
 def get_db():
     db = SessionLocal()
     try:
@@ -30,7 +31,7 @@ def submit_code(
     if not concept_obj:
         return {"error": "Invalid concept_id"}
 
-    # 🔐 LOCK CHECK (CORRECTED)
+    # 2️⃣ LOCK CHECK (Adaptive Unlock Logic)
 
     concepts = db.query(Concept).order_by(Concept.order_index).all()
     unlock_next = True
@@ -44,28 +45,30 @@ def submit_code(
 
         mastery_score = mastery_record.mastery_score if mastery_record else 0
 
-        # If this is the concept being submitted
         if c.id == concept_obj.id:
             if not unlock_next:
-                return {"error": "Concept is locked. Complete previous concept first."}
+                return {
+                    "error": "Concept is locked. Complete previous concept with 70% mastery first."
+                }
             break
 
-        # Decide unlock state for next concept
         if mastery_score >= 70:
             unlock_next = True
         else:
             unlock_next = False
 
-    # 2️⃣ Execute Java code
+    # 3️⃣ Execute Java Code
     result = execute_java_code(data.code)
 
-    # 3️⃣ Fetch existing mastery
+    error_text = result["error"] if result["error"] else ""
+    output_text = result["output"] if result["output"] else ""
+
+    # 4️⃣ Fetch or Create Mastery Record
     mastery = db.query(Mastery).filter(
         Mastery.user_id == current_user.id,
         Mastery.concept_id == data.concept_id
     ).first()
 
-    # 4️⃣ If mastery doesn't exist, create it
     if not mastery:
         mastery = Mastery(
             user_id=current_user.id,
@@ -77,26 +80,44 @@ def submit_code(
         db.commit()
         db.refresh(mastery)
 
-    # 5️⃣ Increase attempts
+    # 5️⃣ Increase Attempts
     mastery.attempts += 1
 
-    # 6️⃣ Adaptive scoring
-    if result["error"] == "":
+    # 6️⃣ Adaptive Scoring Logic
+    if error_text == "":
         mastery.mastery_score += 30
     else:
         mastery.mastery_score -= 10
 
-    # 7️⃣ Clamp between 0 and 100
+    # Clamp between 0 and 100
     mastery.mastery_score = max(0, min(100, mastery.mastery_score))
 
-    # 8️⃣ Store submission
+    # 7️⃣ Smart Feedback System
+
+    if error_text == "":
+        feedback = "✅ Correct! Great job."
+    elif "error:" in error_text:
+        feedback = "⚠ Compilation error. Check syntax carefully."
+    else:
+        feedback = "❌ Runtime error. Check logic and inputs."
+
+    # 8️⃣ Recommendation System
+
+    if mastery.mastery_score >= 70:
+        recommendation = "🎉 Concept mastered! You can move to next concept."
+    elif mastery.mastery_score >= 40:
+        recommendation = "📘 Practice more to improve mastery."
+    else:
+        recommendation = "🔁 Revise theory and try again."
+
+    # 9️⃣ Store Submission
     submission = Submission(
         user_id=current_user.id,
         concept_id=data.concept_id,
         code_text=data.code,
-        output=result["output"],
-        error_text=result["error"],
-        score=100 if result["error"] == "" else 0,
+        output=output_text,
+        error_text=error_text,
+        score=100 if error_text == "" else 0,
         execution_time=0.0
     )
 
@@ -104,10 +125,12 @@ def submit_code(
     db.commit()
     db.refresh(mastery)
 
-    # 9️⃣ Return adaptive response
+    # 🔟 Return Adaptive Response
     return {
-        "output": result["output"],
-        "error": result["error"],
+        "output": output_text,
+        "error": error_text,
         "mastery_score": mastery.mastery_score,
-        "attempts": mastery.attempts
+        "attempts": mastery.attempts,
+        "feedback": feedback,
+        "recommendation": recommendation
     }

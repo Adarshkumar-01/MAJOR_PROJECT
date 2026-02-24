@@ -7,6 +7,8 @@ from routes.learning_routes import router as learning_router
 from services.seed_service import seed_concepts
 from routes.submission_routes import router as submission_router
 from routes.progress_routes import router as progress_router
+from routes.analytics_routes import router as analytics_router
+from routes.unlock_routes import router as unlock_router
 
 
 # Create all database tables
@@ -37,6 +39,8 @@ app.include_router(concept_router)
 app.include_router(learning_router)
 app.include_router(submission_router)
 app.include_router(progress_router)
+app.include_router(analytics_router)
+app.include_router(unlock_router)
 
 
 @app.get("/health")
