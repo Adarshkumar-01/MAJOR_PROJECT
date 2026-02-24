@@ -1,4 +1,5 @@
-from .user import User
+from .badge import Badge
 from .concept import Concept
-from .submission import Submission
 from .mastery import Mastery
+from .submission import Submission
+from .user import User

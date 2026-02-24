@@ -60,6 +60,18 @@ def get_dashboard(
     completion_percentage = 0
     if all_concepts > 0:
         completion_percentage = round((mastered_concepts / all_concepts) * 100, 2)
+    # 🧠 Auto Recommendation System
+
+    recommended_concept = None
+
+    if mastery_map:
+        weakest_topic = min(mastery_map, key=mastery_map.get)
+        weakest_score = mastery_map[weakest_topic]
+
+        if weakest_score < 70:
+            recommended_concept = f"Practice more on '{weakest_topic}'"
+        else:
+            recommended_concept = "Great progress! Try next unlocked concept."
 
     return {
         "total_submissions": total_submissions,
@@ -67,5 +79,6 @@ def get_dashboard(
         "completion_percentage": completion_percentage,
         "strongest_concept": strongest,
         "weakest_concept": weakest,
-        "mastery_map": mastery_map
+        "mastery_map": mastery_map,
+        "recommended_concept": recommended_concept
     }

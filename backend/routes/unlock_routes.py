@@ -5,7 +5,7 @@ from services.auth_service import get_current_user
 from models.mastery import Mastery
 from models.concept import Concept
 
-router = APIRouter(prefix="/concepts", tags=["Concept Unlock"])
+router = APIRouter(prefix="/progress", tags=["Concept Unlock"])
 
 
 def get_db():

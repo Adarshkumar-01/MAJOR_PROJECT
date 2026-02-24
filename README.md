@@ -18,3 +18,10 @@ TO START THE BACKEND
 - (cd backend)
 - type on cmd
 - ( uvicorn main:app --reload)
+
+TO TEST BACKEND 
+- use 
+{
+  "concept_id": 2,
+  "code": "public class Main {\npublic static void main(String[] args) {\nSystem.out.println(\"Test\");\n}\n}"
+}

@@ -9,6 +9,7 @@ from routes.submission_routes import router as submission_router
 from routes.progress_routes import router as progress_router
 from routes.analytics_routes import router as analytics_router
 from routes.unlock_routes import router as unlock_router
+from routes.badge_routes import router as badge_router
 
 
 # Create all database tables
@@ -41,6 +42,7 @@ app.include_router(submission_router)
 app.include_router(progress_router)
 app.include_router(analytics_router)
 app.include_router(unlock_router)
+app.include_router(badge_router)
 
 
 @app.get("/health")

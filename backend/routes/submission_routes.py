@@ -7,6 +7,7 @@ from services.java_executor import execute_java_code
 from models.submission import Submission
 from models.mastery import Mastery
 from models.concept import Concept
+from models.badge import Badge
 
 router = APIRouter()
 
@@ -84,10 +85,29 @@ def submit_code(
     mastery.attempts += 1
 
     # 6️⃣ Adaptive Scoring Logic
+    # 🧠 Intelligent Adaptive Scoring
+
     if error_text == "":
-        mastery.mastery_score += 30
+
+        if mastery.mastery_score < 30:
+            mastery.mastery_score += 40   # reward beginners more
+
+        elif mastery.mastery_score < 70:
+            mastery.mastery_score += 25   # moderate reward
+
+        else:
+            mastery.mastery_score += 10   # harder to improve at high level
+
     else:
-        mastery.mastery_score -= 10
+
+        if mastery.mastery_score < 30:
+            mastery.mastery_score -= 5    # beginners not punished harshly
+
+        elif mastery.mastery_score < 70:
+            mastery.mastery_score -= 10
+
+        else:
+            mastery.mastery_score -= 20   # high level must be precise
 
     # Clamp between 0 and 100
     mastery.mastery_score = max(0, min(100, mastery.mastery_score))
@@ -123,7 +143,50 @@ def submit_code(
 
     db.add(submission)
     db.commit()
-    db.refresh(mastery)
+    # 🏆 Badge System
+
+    # Total submissions
+    total_submissions = db.query(Submission).filter(
+        Submission.user_id == current_user.id
+    ).count()
+
+# Mastered concepts
+    mastered_count = db.query(Mastery).filter(
+        Mastery.user_id == current_user.id,
+        Mastery.mastery_score >= 70
+    ).count()
+
+# Check existing badges
+    existing_badges = db.query(Badge).filter(
+        Badge.user_id == current_user.id
+    ).all()
+
+    existing_badge_names = [b.badge_name for b in existing_badges]
+
+
+    def award_badge(name):
+        if name not in existing_badge_names:
+            badge = Badge(user_id=current_user.id, badge_name=name)
+            db.add(badge)
+            db.commit()
+
+
+# First submission badge
+    if total_submissions == 1:
+        award_badge("First Submission")
+
+# Consistent learner
+    if total_submissions >= 5:
+        award_badge("Consistent Learner")
+
+# Concept master
+    if mastery.mastery_score >= 70:
+        award_badge("Concept Master")
+
+# Fast learner
+    if mastered_count >= 2:
+        award_badge("Fast Learner")
+        db.refresh(mastery)
 
     # 🔟 Return Adaptive Response
     return {
