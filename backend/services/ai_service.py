@@ -4,22 +4,39 @@ OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "deepseek-coder:6.7b"
 
 
-def generate_hint(code: str, error: str, concept: str):
+def generate_ai_review(code: str, error: str, concept: str):
+
+    if error:
+        mode_instruction = """
+The student code has errors.
+Explain what might be wrong and give a helpful hint.
+Do NOT provide full corrected solution.
+Keep explanation short and educational.
+"""
+    else:
+        mode_instruction = """
+The code runs correctly.
+Review the code quality and suggest improvements:
+- Naming
+- Structure
+- Best practices
+- Efficiency
+Do NOT rewrite full solution.
+Keep feedback constructive and short.
+"""
 
     prompt = f"""
-You are an AI programming tutor.
+You are an expert Java programming tutor.
 
 Concept: {concept}
 
 Student Code:
 {code}
 
-Compilation/Error Message:
+Error (if any):
 {error}
 
-Give a helpful hint to fix the problem.
-Do NOT provide the full corrected solution.
-Keep it short and educational.
+{mode_instruction}
 """
 
     payload = {
@@ -31,6 +48,6 @@ Keep it short and educational.
     try:
         response = requests.post(OLLAMA_URL, json=payload)
         response_json = response.json()
-        return response_json.get("response", "No hint generated.")
+        return response_json.get("response", "No AI feedback generated.")
     except Exception as e:
-        return f"AI hint generation failed: {str(e)}"
+        return f"AI generation failed: {str(e)}"

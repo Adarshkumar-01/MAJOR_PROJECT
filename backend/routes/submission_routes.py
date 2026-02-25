@@ -1,3 +1,4 @@
+from unittest import result
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from database.db import SessionLocal
@@ -8,7 +9,8 @@ from models.submission import Submission
 from models.mastery import Mastery
 from models.concept import Concept
 from models.badge import Badge
-from services.ai_service import generate_hint
+from services.ai_service import generate_ai_review
+from services.code_analysis_service import analyze_java_code
 
 router = APIRouter()
 
@@ -62,8 +64,18 @@ def submit_code(
     # 3️⃣ Execute Java Code
     result = execute_java_code(data.code)
 
-    error_text = result["error"] if result["error"] else ""
-    output_text = result["output"] if result["output"] else ""
+    result = execute_java_code(data.code)
+
+    output_text = result["output"]
+    error_text = result["error"]
+    execution_time = result["execution_time_ms"]
+    compile_time = result["compile_time_ms"]
+
+    # 🧠 Code Structural Analysis
+    analysis_result = analyze_java_code(
+        code=data.code,
+        execution_error=error_text
+    )
 
     # 4️⃣ Fetch or Create Mastery Record
     mastery = db.query(Mastery).filter(
@@ -121,15 +133,12 @@ def submit_code(
         feedback = "⚠ Compilation error. Check syntax carefully."
     else:
         feedback = "❌ Runtime error. Check logic and inputs."
-    # 🧠 AI Hint Generation (Only if error exists)
+    # 🧠 AI Code Review (Always Triggered)
 
-    ai_hint = None
-
-    if error_text != "":
-        ai_hint = generate_hint(
-            code=data.code,
-            error=error_text,
-            concept=concept_obj.topic
+    ai_feedback = generate_ai_review(
+        code=data.code,
+        error=error_text,
+        concept=concept_obj.topic
     )
 
     # 8️⃣ Recommendation System
@@ -148,8 +157,8 @@ def submit_code(
         code_text=data.code,
         output=output_text,
         error_text=error_text,
-        score=100 if error_text == "" else 0,
-        execution_time=0.0
+        score=analysis_result["final_score"],
+        execution_time=execution_time
     )
 
     db.add(submission)
@@ -207,5 +216,8 @@ def submit_code(
         "attempts": mastery.attempts,
         "feedback": feedback,
         "recommendation": recommendation,
-        "ai_hint": ai_hint
+        "ai_review": ai_feedback,
+        "analysis": analysis_result,
+        "execution_time_ms": execution_time,
+        "compile_time_ms": compile_time,
     }
