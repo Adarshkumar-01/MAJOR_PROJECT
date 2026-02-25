@@ -11,6 +11,7 @@ from models.concept import Concept
 from models.badge import Badge
 from services.ai_service import generate_ai_review
 from services.code_analysis_service import analyze_java_code
+from services.performance_engine import evaluate_performance
 
 router = APIRouter()
 
@@ -76,7 +77,7 @@ def submit_code(
         code=data.code,
         execution_error=error_text
     )
-
+    performance_result = evaluate_performance(data.code)
     # 4️⃣ Fetch or Create Mastery Record
     mastery = db.query(Mastery).filter(
         Mastery.user_id == current_user.id,
@@ -220,4 +221,5 @@ def submit_code(
         "analysis": analysis_result,
         "execution_time_ms": execution_time,
         "compile_time_ms": compile_time,
+        "time_complexity": performance_result,
     }
