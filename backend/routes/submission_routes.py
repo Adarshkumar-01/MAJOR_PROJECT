@@ -8,6 +8,7 @@ from models.submission import Submission
 from models.mastery import Mastery
 from models.concept import Concept
 from models.badge import Badge
+from services.ai_service import generate_hint
 
 router = APIRouter()
 
@@ -120,6 +121,16 @@ def submit_code(
         feedback = "⚠ Compilation error. Check syntax carefully."
     else:
         feedback = "❌ Runtime error. Check logic and inputs."
+    # 🧠 AI Hint Generation (Only if error exists)
+
+    ai_hint = None
+
+    if error_text != "":
+        ai_hint = generate_hint(
+            code=data.code,
+            error=error_text,
+            concept=concept_obj.topic
+    )
 
     # 8️⃣ Recommendation System
 
@@ -195,5 +206,6 @@ def submit_code(
         "mastery_score": mastery.mastery_score,
         "attempts": mastery.attempts,
         "feedback": feedback,
-        "recommendation": recommendation
+        "recommendation": recommendation,
+        "ai_hint": ai_hint
     }
