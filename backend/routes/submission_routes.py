@@ -9,9 +9,9 @@ from models.submission import Submission
 from models.mastery import Mastery
 from models.concept import Concept
 from models.badge import Badge
-# from services.ai_service import generate_ai_review
-# from services.code_analysis_service import analyze_java_code
-# from services.performance_engine import evaluate_performance
+from services.ai_service import generate_ai_review
+from services.code_analysis_service import analyze_java_code
+from services.performance_engine import evaluate_performance
 
 router = APIRouter()
 
@@ -31,14 +31,15 @@ def submit_code(
     current_user=Depends(get_current_user)
 ):
 
-    # 1️⃣ Validate concept exists
+    # 1️⃣ Validate concept
     concept_obj = db.query(Concept).filter(Concept.id == data.concept_id).first()
+
     if not concept_obj:
         return {"error": "Invalid concept_id"}
 
-    # 2️⃣ LOCK CHECK (Adaptive Unlock Logic)
-
+    # 2️⃣ Concept Lock System
     concepts = db.query(Concept).order_by(Concept.order_index).all()
+
     unlock_next = True
 
     for c in concepts:
@@ -51,10 +52,12 @@ def submit_code(
         mastery_score = mastery_record.mastery_score if mastery_record else 0
 
         if c.id == concept_obj.id:
+
             if not unlock_next:
                 return {
                     "error": "Concept is locked. Complete previous concept with 70% mastery first."
                 }
+
             break
 
         if mastery_score >= 70:
@@ -62,9 +65,7 @@ def submit_code(
         else:
             unlock_next = False
 
-    # 3️⃣ Execute Java Code
-    result = execute_java_code(data.code)
-
+    # 3️⃣ Execute Code
     result = execute_java_code(data.code)
 
     output_text = result["output"]
@@ -72,61 +73,64 @@ def submit_code(
     execution_time = result["execution_time_ms"]
     compile_time = result["compile_time_ms"]
 
-    # 🧠 Code Structural Analysis
+    # 4️⃣ Performance Analysis (AI + Static Hybrid)
+    time_complexity = evaluate_performance(data.code)
+
+    # 5️⃣ Structural Code Analysis
     analysis_result = analyze_java_code(
         code=data.code,
         execution_error=error_text
     )
-    performance_result = evaluate_performance(data.code)
-    # 4️⃣ Fetch or Create Mastery Record
+
+    # 6️⃣ Fetch or Create Mastery
     mastery = db.query(Mastery).filter(
         Mastery.user_id == current_user.id,
         Mastery.concept_id == data.concept_id
     ).first()
 
     if not mastery:
+
         mastery = Mastery(
             user_id=current_user.id,
             concept_id=data.concept_id,
             mastery_score=0,
             attempts=0
         )
+
         db.add(mastery)
         db.commit()
         db.refresh(mastery)
 
-    # 5️⃣ Increase Attempts
+    # 7️⃣ Increase Attempts
     mastery.attempts += 1
 
-    # 6️⃣ Adaptive Scoring Logic
-    # 🧠 Intelligent Adaptive Scoring
+    # 8️⃣ Adaptive Scoring
 
     if error_text == "":
 
         if mastery.mastery_score < 30:
-            mastery.mastery_score += 40   # reward beginners more
+            mastery.mastery_score += 40
 
         elif mastery.mastery_score < 70:
-            mastery.mastery_score += 25   # moderate reward
+            mastery.mastery_score += 25
 
         else:
-            mastery.mastery_score += 10   # harder to improve at high level
+            mastery.mastery_score += 10
 
     else:
 
         if mastery.mastery_score < 30:
-            mastery.mastery_score -= 5    # beginners not punished harshly
+            mastery.mastery_score -= 5
 
         elif mastery.mastery_score < 70:
             mastery.mastery_score -= 10
 
         else:
-            mastery.mastery_score -= 20   # high level must be precise
+            mastery.mastery_score -= 20
 
-    # Clamp between 0 and 100
     mastery.mastery_score = max(0, min(100, mastery.mastery_score))
 
-    # 7️⃣ Smart Feedback System
+    # 9️⃣ Feedback System
 
     if error_text == "":
         feedback = "✅ Correct! Great job."
@@ -134,24 +138,26 @@ def submit_code(
         feedback = "⚠ Compilation error. Check syntax carefully."
     else:
         feedback = "❌ Runtime error. Check logic and inputs."
-    # 🧠 AI Code Review (Always Triggered)
 
+    # 🧠 AI Review
     ai_feedback = generate_ai_review(
         code=data.code,
         error=error_text,
         concept=concept_obj.topic
     )
 
-    # 8️⃣ Recommendation System
+    # 🔟 Recommendation
 
     if mastery.mastery_score >= 70:
         recommendation = "🎉 Concept mastered! You can move to next concept."
+
     elif mastery.mastery_score >= 40:
         recommendation = "📘 Practice more to improve mastery."
+
     else:
         recommendation = "🔁 Revise theory and try again."
 
-    # 9️⃣ Store Submission
+    # 11️⃣ Store Submission
     submission = Submission(
         user_id=current_user.id,
         concept_id=data.concept_id,
@@ -164,52 +170,51 @@ def submit_code(
 
     db.add(submission)
     db.commit()
-    # 🏆 Badge System
 
-    # Total submissions
+    # 12️⃣ Badge System
+
     total_submissions = db.query(Submission).filter(
         Submission.user_id == current_user.id
     ).count()
 
-# Mastered concepts
     mastered_count = db.query(Mastery).filter(
         Mastery.user_id == current_user.id,
         Mastery.mastery_score >= 70
     ).count()
 
-# Check existing badges
     existing_badges = db.query(Badge).filter(
         Badge.user_id == current_user.id
     ).all()
 
     existing_badge_names = [b.badge_name for b in existing_badges]
 
-
     def award_badge(name):
+
         if name not in existing_badge_names:
-            badge = Badge(user_id=current_user.id, badge_name=name)
+            badge = Badge(
+                user_id=current_user.id,
+                badge_name=name
+            )
+
             db.add(badge)
             db.commit()
 
-
-# First submission badge
     if total_submissions == 1:
         award_badge("First Submission")
 
-# Consistent learner
     if total_submissions >= 5:
         award_badge("Consistent Learner")
 
-# Concept master
     if mastery.mastery_score >= 70:
         award_badge("Concept Master")
 
-# Fast learner
     if mastered_count >= 2:
         award_badge("Fast Learner")
-        db.refresh(mastery)
 
-    # 🔟 Return Adaptive Response
+    db.refresh(mastery)
+
+    # 13️⃣ Final Response
+
     return {
         "output": output_text,
         "error": error_text,
@@ -217,9 +222,9 @@ def submit_code(
         "attempts": mastery.attempts,
         "feedback": feedback,
         "recommendation": recommendation,
-        # "ai_review": ai_feedback,
-        # "analysis": analysis_result,
-        # "execution_time_ms": execution_time,
-        # "compile_time_ms": compile_time,
-        # "time_complexity": performance_result,
+        "ai_review": ai_feedback,
+        "analysis": analysis_result,
+        "execution_time_ms": execution_time,
+        "compile_time_ms": compile_time,
+        "time_complexity": time_complexity
     }

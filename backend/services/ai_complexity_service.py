@@ -1,30 +1,18 @@
 import requests
+import re
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "mistral"
-
-VALID_COMPLEXITIES = [
-    "O(1)",
-    "O(log n)",
-    "O(n)",
-    "O(n log n)",
-    "O(n^2)",
-    "O(n^3)",
-    "O(2^n)",
-    "Recursive"
-]
 
 
 def ai_estimate_complexity(code: str):
 
     prompt = f"""
-Analyze the time complexity of this Java code.
+Analyze the time complexity of the following Java code.
 
-If it uses recursion, do NOT just say Recursive.
-Instead return the overall time complexity.
+Return ONLY the Big-O notation.
 
-Return ONLY one exact value from this list:
-
+Valid answers:
 O(1)
 O(log n)
 O(n)
@@ -38,6 +26,7 @@ Code:
 """
 
     try:
+
         response = requests.post(
             OLLAMA_URL,
             json={
@@ -45,19 +34,26 @@ Code:
                 "prompt": prompt,
                 "stream": False
             },
-            timeout=30
+            timeout=60
         )
 
-        result = response.json()
-        ai_output = result.get("response", "").strip()
+        data = response.json()
 
-        # Clean first line only
-        ai_output = ai_output.split("\n")[0].strip()
+        ai_output = data.get("response", "")
 
-        if ai_output in VALID_COMPLEXITIES:
-            return ai_output
+        print("AI RAW RESPONSE:", ai_output)   # 🔍 Debug print
+
+        # Extract Big-O from text
+        match = re.search(r"O\([^)]+\)", ai_output)
+
+        if match:
+            complexity = match.group()
+            return complexity
 
         return None
 
-    except Exception:
+    except Exception as e:
+
+        print("AI COMPLEXITY ERROR:", e)
+
         return None
