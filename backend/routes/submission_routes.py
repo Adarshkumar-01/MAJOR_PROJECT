@@ -12,6 +12,7 @@ from models.badge import Badge
 from services.ai_service import generate_ai_review
 from services.code_analysis_service import analyze_java_code
 from services.performance_engine import evaluate_performance
+from services.algorithm_detection_service import detect_algorithm
 
 router = APIRouter()
 
@@ -75,7 +76,7 @@ def submit_code(
 
     # 4️⃣ Performance Analysis (AI + Static Hybrid)
     time_complexity = evaluate_performance(data.code)
-
+    algorithm_detected = detect_algorithm(data.code)
     # 5️⃣ Structural Code Analysis
     analysis_result = analyze_java_code(
         code=data.code,
@@ -226,5 +227,6 @@ def submit_code(
         "analysis": analysis_result,
         "execution_time_ms": execution_time,
         "compile_time_ms": compile_time,
-        "time_complexity": time_complexity
+        "time_complexity": time_complexity,
+        "algorithm_detected": algorithm_detected,
     }
