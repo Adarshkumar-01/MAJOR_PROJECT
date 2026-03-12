@@ -4,17 +4,25 @@ OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "deepseek-coder:6.7b"
 
 
-def generate_question(concept):
+def generate_question(concept: str, difficulty: str):
 
     prompt = f"""
-Generate ONE beginner Java programming practice problem.
+Generate ONE Java programming practice problem.
 
 Concept: {concept}
+Difficulty: {difficulty}
 
-Return the answer in this format:
+Rules:
+Easy → basic concept usage
+Medium → slightly complex logic
+Hard → algorithmic challenge
+
+Return format:
 
 Question: <question>
-Difficulty: <easy/medium>
+
+Difficulty: {difficulty}
+
 Hint: <hint>
 """
 
@@ -31,6 +39,7 @@ Hint: <hint>
         )
 
         data = response.json()
+
         result = data.get("response", "")
 
         return result.strip()

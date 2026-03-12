@@ -14,6 +14,8 @@ from services.code_analysis_service import analyze_java_code
 from services.performance_engine import evaluate_performance
 from services.algorithm_detection_service import detect_algorithm
 from services.optimization_service import suggest_optimization
+from services.hint_generator_service import generate_hint
+from services.plagiarism_service import detect_plagiarism
 
 
 router = APIRouter()
@@ -70,6 +72,11 @@ def submit_code(
 
     # 3️⃣ Execute Code
     result = execute_java_code(data.code)
+    plagiarism_result = detect_plagiarism(
+    db,
+    current_user.id,
+    data.code
+)
 
     output_text = result["output"]
     error_text = result["error"]
@@ -148,6 +155,15 @@ def submit_code(
         code=data.code,
         error=error_text,
         concept=concept_obj.topic
+    )
+    # Generate hints only when code fails
+    hints = None
+
+    if error_text != "":
+        hints = generate_hint(
+            code=data.code,
+            error=error_text,
+            concept=concept_obj.topic
     )
 
     # 🔟 Recommendation
@@ -233,4 +249,6 @@ def submit_code(
         "time_complexity": time_complexity,
         "algorithm_detected": algorithm_detected,
         "optimization": optimization,
+        "hints": hints,
+        "plagiarism": plagiarism_result,
     }

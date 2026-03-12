@@ -14,6 +14,9 @@ from routes.adaptive_routes import router as adaptive_router
 from routes.analytics_routes import router as analytics_router
 from routes.question_routes import router as question_router
 from routes.teaching_routes import router as teaching_router
+from routes.learning_path_routes import router as learning_path_router
+from routes.dashboard_routes import router as dashboard_router
+from routes.leaderboard_routes import router as leaderboard_router
 
 
 # Create all database tables
@@ -51,6 +54,9 @@ app.include_router(adaptive_router)
 app.include_router(analytics_router)
 app.include_router(question_router)
 app.include_router(teaching_router)
+app.include_router(learning_path_router)
+app.include_router(dashboard_router)
+app.include_router(leaderboard_router)
 
 
 @app.get("/health")
