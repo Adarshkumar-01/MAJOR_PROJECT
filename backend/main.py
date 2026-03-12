@@ -11,6 +11,8 @@ from routes.analytics_routes import router as analytics_router
 from routes.unlock_routes import router as unlock_router
 from routes.badge_routes import router as badge_router
 from routes.adaptive_routes import router as adaptive_router
+from routes.analytics_routes import router as analytics_router
+from routes.question_routes import router as question_router
 
 
 # Create all database tables
@@ -45,6 +47,8 @@ app.include_router(analytics_router)
 app.include_router(unlock_router)
 app.include_router(badge_router)
 app.include_router(adaptive_router)
+app.include_router(analytics_router)
+app.include_router(question_router)
 
 
 @app.get("/health")

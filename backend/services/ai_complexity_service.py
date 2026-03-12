@@ -2,7 +2,7 @@ import requests
 import re
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "mistral"
+MODEL_NAME = "deepseek-coder:6.7b"
 
 
 def ai_estimate_complexity(code: str):

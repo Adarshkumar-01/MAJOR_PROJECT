@@ -17,12 +17,16 @@ def execute_java_code(code: str):
 
     file_path = os.path.join(TEMP_DIR, file_name)
 
+    # Rename class name inside code
+    code = code.replace("public class Main", f"public class {class_name}")
+
     with open(file_path, "w") as f:
-        f.write(code.replace("Main", class_name))
+        f.write(code)
 
     try:
+
         # -------------------------
-        # 1️⃣ Compile Step
+        # Compile Step
         # -------------------------
         compile_start = time.perf_counter()
 
@@ -36,24 +40,18 @@ def execute_java_code(code: str):
         compile_end = time.perf_counter()
         compile_time = round((compile_end - compile_start) * 1000, 2)
 
+        # ❗ Detect compilation error
         if compile_process.returncode != 0:
-
-            raw_compile_error = compile_process.stderr
-            clean_compile_error = ""
-
-            # Ignore harmless JAVA_TOOL_OPTIONS message
-            if raw_compile_error and not raw_compile_error.startswith("Picked up JAVA_TOOL_OPTIONS"):
-                clean_compile_error = raw_compile_error
 
             return {
                 "output": None,
-                "error": clean_compile_error,
+                "error": compile_process.stderr.strip(),
                 "execution_time_ms": 0,
                 "compile_time_ms": compile_time
             }
 
         # -------------------------
-        # 2️⃣ Execution Step
+        # Run Step
         # -------------------------
         run_start = time.perf_counter()
 
@@ -67,21 +65,21 @@ def execute_java_code(code: str):
         run_end = time.perf_counter()
         execution_time = round((run_end - run_start) * 1000, 2)
 
-        raw_error = run_process.stderr if run_process.stderr else ""
-        clean_error = ""
+        runtime_error = run_process.stderr.strip()
 
-        # Ignore harmless JAVA_TOOL_OPTIONS message
-        if raw_error and not raw_error.startswith("Picked up JAVA_TOOL_OPTIONS"):
-            clean_error = raw_error
+        # Ignore harmless JAVA_TOOL_OPTIONS warning
+        if "Picked up JAVA_TOOL_OPTIONS" in runtime_error:
+            runtime_error = ""
 
         return {
-            "output": run_process.stdout,
-            "error": clean_error,
+            "output": run_process.stdout.strip(),
+            "error": runtime_error,
             "execution_time_ms": execution_time,
             "compile_time_ms": compile_time
         }
 
     except subprocess.TimeoutExpired:
+
         return {
             "output": None,
             "error": "Execution timed out.",
@@ -90,6 +88,7 @@ def execute_java_code(code: str):
         }
 
     except Exception as e:
+
         return {
             "output": None,
             "error": str(e),
