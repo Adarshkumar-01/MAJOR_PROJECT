@@ -4,36 +4,36 @@ OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "deepseek-coder:6.7b"
 
 
-def generate_hint(code: str, error: str, concept: str):
+def generate_hint(code, error, concept, mastery_score):
+
+    if mastery_score <= 30:
+        hint_style = "very detailed hints for beginners"
+
+    elif mastery_score <= 70:
+        hint_style = "moderate hints without giving solution"
+
+    else:
+        hint_style = "short minimal hints for advanced students"
 
     prompt = f"""
-You are an expert programming tutor.
+You are a programming tutor.
 
-A student is solving a problem related to: {concept}
+Concept: {concept}
 
 Student code:
 {code}
 
-Compiler/runtime error:
+Error:
 {error}
 
-Generate 3 progressive hints.
+Generate hints.
+
+Hint style:
+{hint_style}
 
 Rules:
-- Do NOT give the final solution
+- Do NOT give the full solution
 - Help the student discover the mistake
-- Make hints increasingly specific
-
-Return format:
-
-Hint 1:
-<text>
-
-Hint 2:
-<text>
-
-Hint 3:
-<text>
 """
 
     try:
@@ -48,9 +48,9 @@ Hint 3:
             timeout=60
         )
 
-        result = response.json()
+        data = response.json()
 
-        return result.get("response", "").strip()
+        return data.get("response", "").strip()
 
     except Exception as e:
 

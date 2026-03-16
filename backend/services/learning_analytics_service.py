@@ -1,51 +1,66 @@
-def analyze_learning_progress(masteries, concepts):
+from models.mastery import Mastery
+from models.submission import Submission
+from models.concept import Concept
 
-    strong = []
-    weak = []
 
-    total_attempts = 0
-    total_mastery = 0
+def generate_learning_analytics(db, user_id):
 
-    for mastery in masteries:
+    masteries = db.query(Mastery).filter(
+        Mastery.user_id == user_id
+    ).all()
 
-        concept_name = None
+    submissions = db.query(Submission).filter(
+        Submission.user_id == user_id
+    ).all()
 
-        for c in concepts:
-            if c.id == mastery.concept_id:
-                concept_name = c.topic
-                break
+    total_attempts = len(submissions)
 
-        if mastery.mastery_score >= 70:
-            strong.append(concept_name)
+    if total_attempts == 0:
+        return {
+            "learning_speed": "Unknown",
+            "trend": "No data",
+            "predicted_next_mastery": 0,
+            "struggling_concepts": []
+        }
 
-        elif mastery.mastery_score < 40:
-            weak.append(concept_name)
+    total_score = 0
+    struggling_concepts = []
 
-        total_attempts += mastery.attempts
-        total_mastery += mastery.mastery_score
+    for m in masteries:
 
-    avg_mastery = total_mastery / len(masteries) if masteries else 0
+        total_score += m.mastery_score
 
-    if avg_mastery >= 70:
+        if m.mastery_score < 40:
+
+            concept = db.query(Concept).filter(
+                Concept.id == m.concept_id
+            ).first()
+
+            struggling_concepts.append(concept.topic)
+
+    average_mastery = total_score / len(masteries) if masteries else 0
+
+    # Learning speed estimation
+    if total_attempts < 10:
+        learning_speed = "Slow"
+    elif total_attempts < 30:
+        learning_speed = "Moderate"
+    else:
         learning_speed = "Fast"
 
-    elif avg_mastery >= 40:
-        learning_speed = "Moderate"
-
+    # Trend detection
+    if average_mastery > 70:
+        trend = "Strong performance"
+    elif average_mastery > 40:
+        trend = "Improving"
     else:
-        learning_speed = "Slow"
+        trend = "Needs improvement"
 
-    recommendation = None
-
-    if weak:
-        recommendation = f"Focus more on {weak[0]}"
-
-    else:
-        recommendation = "Keep progressing to next concepts"
+    predicted_next_mastery = min(100, round(average_mastery + 10))
 
     return {
-        "strong_concepts": strong,
-        "weak_concepts": weak,
         "learning_speed": learning_speed,
-        "practice_recommendation": recommendation
+        "trend": trend,
+        "predicted_next_mastery": predicted_next_mastery,
+        "struggling_concepts": struggling_concepts
     }

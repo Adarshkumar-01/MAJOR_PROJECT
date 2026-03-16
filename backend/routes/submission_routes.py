@@ -1,6 +1,7 @@
 from unittest import result
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from backend.models import mastery
 from database.db import SessionLocal
 from schemas.submission_schemas import CodeSubmission
 from services.auth_service import get_current_user
@@ -141,7 +142,7 @@ def submit_code(
 
     mastery.mastery_score = max(0, min(100, mastery.mastery_score))
 
-    # 9️⃣ Feedback System
+    # 9️ Feedback System
 
     if error_text == "":
         feedback = "✅ Correct! Great job."
@@ -160,11 +161,13 @@ def submit_code(
     hints = None
 
     if error_text != "":
+
         hints = generate_hint(
             code=data.code,
             error=error_text,
-            concept=concept_obj.topic
-    )
+            concept=concept_obj.topic,
+            mastery_score=mastery.mastery_score
+        )
 
     # 🔟 Recommendation
 
