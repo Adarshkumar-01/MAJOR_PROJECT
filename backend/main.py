@@ -19,6 +19,8 @@ from routes.dashboard_routes import router as dashboard_router
 from routes.leaderboard_routes import router as leaderboard_router
 from routes.analytics_routes import router as analytics_router
 from routes.skill_graph_routes import router as skill_graph_router
+from routes.explain_route import router as explain_router
+
 
 
 # Create all database tables
@@ -61,6 +63,7 @@ app.include_router(dashboard_router)
 app.include_router(leaderboard_router)
 app.include_router(analytics_router)
 app.include_router(skill_graph_router)
+app.include_router(explain_router)
 
 
 @app.get("/health")

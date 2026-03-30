@@ -1,7 +1,7 @@
 from unittest import result
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from backend.models import mastery
+from models import mastery
 from database.db import SessionLocal
 from schemas.submission_schemas import CodeSubmission
 from services.auth_service import get_current_user
@@ -17,6 +17,7 @@ from services.algorithm_detection_service import detect_algorithm
 from services.optimization_service import suggest_optimization
 from services.hint_generator_service import generate_hint
 from services.plagiarism_service import detect_plagiarism
+from services.code_explanation_service import explain_code
 
 
 router = APIRouter()
@@ -73,6 +74,7 @@ def submit_code(
 
     # 3️⃣ Execute Code
     result = execute_java_code(data.code)
+    code_explanation = explain_code(data.code)
     plagiarism_result = detect_plagiarism(
     db,
     current_user.id,
@@ -239,19 +241,29 @@ def submit_code(
     # 13️⃣ Final Response
 
     return {
-        "output": output_text,
-        "error": error_text,
-        "mastery_score": mastery.mastery_score,
-        "attempts": mastery.attempts,
-        "feedback": feedback,
-        "recommendation": recommendation,
-        "ai_review": ai_feedback,
-        "analysis": analysis_result,
-        "execution_time_ms": execution_time,
-        "compile_time_ms": compile_time,
-        "time_complexity": time_complexity,
-        "algorithm_detected": algorithm_detected,
-        "optimization": optimization,
-        "hints": hints,
-        "plagiarism": plagiarism_result,
+        "execution": {
+            "output": output_text,
+            "error": error_text,
+            "execution_time_ms": execution_time,
+            "compile_time_ms": compile_time
+    },
+        "learning": {
+            "mastery_score": mastery.mastery_score,
+            "attempts": mastery.attempts,
+            "feedback": feedback,
+            "recommendation": recommendation
+    },
+        "analysis": {
+            "analysis": analysis_result,
+            "time_complexity": time_complexity,
+            "algorithm_detected": algorithm_detected,
+            "optimization": optimization
+    },
+        "ai_assistance": {
+            "ai_review": ai_feedback,
+            "hints": hints
+    },
+        "academic_integrity": {
+            "plagiarism": plagiarism_result
     }
+}
