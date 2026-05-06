@@ -18,6 +18,7 @@ from services.optimization_service import suggest_optimization
 from services.hint_generator_service import generate_hint
 from services.plagiarism_service import detect_plagiarism
 from services.code_explanation_service import explain_code
+from models.problem_progress import ProblemProgress
 
 
 router = APIRouter()

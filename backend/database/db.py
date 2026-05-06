@@ -29,8 +29,8 @@ SessionLocal = sessionmaker(
 
 # Base class for SQLAlchemy models
 Base = declarative_base()
-
-
+import models
+Base.metadata.create_all(bind=engine)
 # Dependency function to get database session
 def get_db():
     """
