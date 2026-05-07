@@ -19,6 +19,8 @@ from services.hint_generator_service import generate_hint
 from services.plagiarism_service import detect_plagiarism
 from services.code_explanation_service import explain_code
 from models.problem_progress import ProblemProgress
+from services.progression_service import is_concept_unlocked
+
 
 
 router = APIRouter()
@@ -46,32 +48,16 @@ def submit_code(
         return {"error": "Invalid concept_id"}
 
     # 2️⃣ Concept Lock System
-    concepts = db.query(Concept).order_by(Concept.order_index).all()
+   # 2️⃣ Centralized Progression Check
 
-    unlock_next = True
-
-    for c in concepts:
-
-        mastery_record = db.query(Mastery).filter(
-            Mastery.user_id == current_user.id,
-            Mastery.concept_id == c.id
-        ).first()
-
-        mastery_score = mastery_record.mastery_score if mastery_record else 0
-
-        if c.id == concept_obj.id:
-
-            if not unlock_next:
-                return {
-                    "error": "Concept is locked. Complete previous concept with 70% mastery first."
-                }
-
-            break
-
-        if mastery_score >= 70:
-            unlock_next = True
-        else:
-            unlock_next = False
+    if not is_concept_unlocked(
+        db,
+        current_user.id,
+        concept_obj.id
+):
+        return {
+            "error": "Concept is locked. Complete previous concept requirements first."
+    }
 
     # 3️⃣ Execute Code
     result = execute_java_code(data.code)
@@ -171,17 +157,80 @@ def submit_code(
             concept=concept_obj.topic,
             mastery_score=mastery.mastery_score
         )
+# ---------------------------
+# 🔥 UPDATE PROBLEM PROGRESS
+# ---------------------------
+
+    progress = db.query(ProblemProgress).filter(
+        ProblemProgress.user_id == current_user.id,
+        ProblemProgress.concept_id == data.concept_id
+    ).first()
+
+# Create if not exists
+    if not progress:
+        progress = ProblemProgress(
+            user_id=current_user.id,
+            concept_id=data.concept_id,
+            easy_solved=0,
+            medium_solved=0,
+            hard_solved=0,
+            total_attempts=0
+        )
+        db.add(progress)
+        db.commit()
+        db.refresh(progress)
+
+# Increase attempts
+    progress.total_attempts += 1
+
+# Detect difficulty (IMPORTANT ⚠️)
+# You MUST have difficulty in request OR derive it
+    difficulty = getattr(data, "difficulty", "easy")  # fallback
+
+# Update solved count ONLY if correct
+    if error_text == "":
+        if difficulty == "easy":
+            progress.easy_solved += 1
+        elif difficulty == "medium":
+            progress.medium_solved += 1
+        elif difficulty == "hard":
+            progress.hard_solved += 1
+
+    db.commit()
 
     # 🔟 Recommendation
 
-    if mastery.mastery_score >= 70:
-        recommendation = "🎉 Concept mastered! You can move to next concept."
+    practice_completed = (
+    progress.easy_solved >= 2
+    or progress.medium_solved >= 3
+    or progress.hard_solved >= 4
+)
+
+    if mastery.mastery_score >= 70 and practice_completed:
+
+        recommendation = (
+        "🎉 Concept mastered! "
+        "You can move to next concept."
+    )
+
+    elif mastery.mastery_score >= 70:
+
+        recommendation = (
+        "✅ Good understanding. "
+        "Solve more problems to unlock next concept."
+    )
 
     elif mastery.mastery_score >= 40:
-        recommendation = "📘 Practice more to improve mastery."
+
+        recommendation = (
+        "📘 Practice more to improve mastery."
+    )
 
     else:
-        recommendation = "🔁 Revise theory and try again."
+
+        recommendation = (
+        "🔁 Revise theory and try again."
+    )
 
     # 11️⃣ Store Submission
     submission = Submission(
@@ -266,5 +315,15 @@ def submit_code(
     },
         "academic_integrity": {
             "plagiarism": plagiarism_result
-    }
+    },
+    "practice_progress": {
+    "easy": progress.easy_solved,
+    "medium": progress.medium_solved,
+    "hard": progress.hard_solved,
+    "practice_completed": (
+        progress.easy_solved >= 2
+        or progress.medium_solved >= 3
+        or progress.hard_solved >= 4
+    )
+},
 }

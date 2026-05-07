@@ -2,10 +2,11 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from database.db import SessionLocal
 from models.concept import Concept
-from models.mastery import Mastery
 from services.auth_service import get_current_user
+from services.progression_service import is_concept_unlocked
 
 router = APIRouter()
+
 
 def get_db():
     db = SessionLocal()
@@ -14,20 +15,32 @@ def get_db():
     finally:
         db.close()
 
+
 @router.get("/learn/next")
 def get_next_concept(
     db: Session = Depends(get_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user)
 ):
-    concepts = db.query(Concept).order_by(Concept.order_index).all()
+
+    concepts = db.query(Concept).order_by(
+        Concept.order_index
+    ).all()
 
     for concept in concepts:
-        mastery = db.query(Mastery).filter(
-            Mastery.user_id == current_user.id,
-            Mastery.concept_id == concept.id
-        ).first()
 
-        if not mastery or mastery.mastery_score < 70:
-            return concept
+        unlocked = is_concept_unlocked(
+            db,
+            current_user.id,
+            concept.id
+        )
 
-    return {"message": "All concepts mastered 🎉"}
+        if unlocked:
+            return {
+                "id": concept.id,
+                "topic": concept.topic,
+                "difficulty": concept.difficulty
+            }
+
+    return {
+        "message": "All concepts mastered 🎉"
+    }
