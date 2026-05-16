@@ -20,6 +20,19 @@ class Submission(Base):
     score = Column(Integer, nullable=True)
     execution_time = Column(Float, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    ai_review = Column(Text, nullable=True)
+
+    analysis_json = Column(Text, nullable=True)
+
+    optimization_json = Column(Text, nullable=True)
+
+    plagiarism_json = Column(Text, nullable=True)
+
+    hints_json = Column(Text, nullable=True)
+
+    algorithm_detected = Column(Text, nullable=True)
+
+    time_complexity = Column(Text, nullable=True)
 
     # Relationships
     user = relationship("User", backref="submissions")

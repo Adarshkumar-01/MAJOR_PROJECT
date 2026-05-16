@@ -1,4 +1,5 @@
 from unittest import result
+import json
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from models import mastery
@@ -242,14 +243,35 @@ def submit_code(
 
     # 11️⃣ Store Submission
     submission = Submission(
+
         user_id=current_user.id,
+
         concept_id=data.concept_id,
+
         code_text=data.code,
+
         output=output_text,
+
         error_text=error_text,
+
         score=analysis_result["final_score"],
-        execution_time=execution_time
-    )
+
+        execution_time=execution_time,
+
+        ai_review=ai_feedback,
+
+        analysis_json=json.dumps(analysis_result),
+
+        optimization_json=json.dumps(optimization),
+
+        plagiarism_json=json.dumps(plagiarism_result),
+
+        hints_json=json.dumps(hints),
+
+        algorithm_detected=algorithm_detected,
+
+        time_complexity=time_complexity
+)
 
     db.add(submission)
     db.commit()
@@ -299,40 +321,41 @@ def submit_code(
     # 13️⃣ Final Response
 
     return {
-        "execution": {
-            "output": output_text,
-            "error": error_text,
-            "execution_time_ms": execution_time,
-            "compile_time_ms": compile_time
+
+    "submission_id": submission.id,
+
+    "execution": {
+
+        "output": output_text,
+
+        "error": error_text,
+
+        "execution_time_ms": execution_time,
+
+        "compile_time_ms": compile_time
     },
-        "learning": {
-            "mastery_score": mastery.mastery_score,
-            "attempts": mastery.attempts,
-            "feedback": feedback,
-            "recommendation": recommendation
+
+    "learning": {
+
+        "mastery_score": mastery.mastery_score,
+
+        "attempts": mastery.attempts,
+
+        "feedback": feedback,
+
+        "recommendation": recommendation
     },
-        "analysis": {
-            "analysis": analysis_result,
-            "time_complexity": time_complexity,
-            "algorithm_detected": algorithm_detected,
-            "optimization": optimization
-    },
-        "ai_assistance": {
-            "ai_review": ai_feedback,
-            "hints": hints
-    },
-        "academic_integrity": {
-            "plagiarism": plagiarism_result
-    },
+
     "practice_progress": {
-    "easy": progress.easy_solved,
-    "medium": progress.medium_solved,
-    "hard": progress.hard_solved,
-    "practice_completed": (
-        progress.easy_solved >= 2
-        or progress.medium_solved >= 3
-        or progress.hard_solved >= 4
-    )
-},
-    "decision": decision,
+
+        "easy": progress.easy_solved,
+
+        "medium": progress.medium_solved,
+
+        "hard": progress.hard_solved,
+
+        "practice_completed": practice_completed
+    },
+
+    "decision": decision
 }

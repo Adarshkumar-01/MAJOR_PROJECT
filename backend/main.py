@@ -20,7 +20,9 @@ from routes.leaderboard_routes import router as leaderboard_router
 from routes.analytics_routes import router as analytics_router
 from routes.skill_graph_routes import router as skill_graph_router
 from routes.explain_route import router as explain_router
-
+from routes.analysis_routes import router as analysis_router
+from routes.ai_review_routes import router as ai_review_router
+from routes.plagiarism_routes import router as plagiarism_router
 
 
 # Create all database tables
@@ -64,7 +66,9 @@ app.include_router(leaderboard_router)
 app.include_router(analytics_router)
 app.include_router(skill_graph_router)
 app.include_router(explain_router)
-
+app.include_router(analysis_router)
+app.include_router(ai_review_router)
+app.include_router(plagiarism_router)
 
 @app.get("/health")
 async def health_check():
