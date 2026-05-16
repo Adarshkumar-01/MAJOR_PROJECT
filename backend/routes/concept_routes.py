@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from models import concept
+from models.mastery import Mastery
 from database.db import get_db
 from models.concept import Concept
 from models.user import User
@@ -7,6 +9,7 @@ from services.auth_service import get_current_user
 from pydantic import BaseModel
 from typing import List
 from services.progression_service import is_concept_unlocked
+from services.adaptive_content_service import generate_adaptive_content
 
 router = APIRouter(prefix="/concepts", tags=["concepts"])
 
@@ -103,4 +106,38 @@ async def get_concept(
             detail="Concept is locked"
         )
 
-    return concept
+    mastery = db.query(Mastery).filter(
+        Mastery.user_id == current_user.id,
+        Mastery.concept_id == concept.id
+    ).first()
+
+    mastery_score = (
+        mastery.mastery_score
+        if mastery else 0
+)
+
+    attempts = (
+        mastery.attempts
+        if mastery else 0
+)
+
+    adaptive_content = generate_adaptive_content(
+        topic=concept.topic,
+        mastery_score=mastery_score,
+        attempts=attempts
+)
+
+    return {
+
+    "id": concept.id,
+    "language": concept.language,
+    "topic": concept.topic,
+
+    "difficulty": concept.difficulty,
+
+    "explanation": concept.explanation,
+
+    "example_code": concept.example_code,
+
+    "adaptive_learning": adaptive_content
+}

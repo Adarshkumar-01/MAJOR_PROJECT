@@ -20,7 +20,7 @@ from services.plagiarism_service import detect_plagiarism
 from services.code_explanation_service import explain_code
 from models.problem_progress import ProblemProgress
 from services.progression_service import is_concept_unlocked
-
+from services.decision_engine_service import decide_next_action
 
 
 router = APIRouter()
@@ -231,6 +231,14 @@ def submit_code(
         recommendation = (
         "🔁 Revise theory and try again."
     )
+        # 🔥 Adaptive Decision Engine
+
+    decision = decide_next_action(
+        is_correct=(error_text == ""),
+        mastery_score=mastery.mastery_score,
+        attempts=mastery.attempts,
+        practice_completed=practice_completed
+)
 
     # 11️⃣ Store Submission
     submission = Submission(
@@ -326,4 +334,5 @@ def submit_code(
         or progress.hard_solved >= 4
     )
 },
+    "decision": decision,
 }
