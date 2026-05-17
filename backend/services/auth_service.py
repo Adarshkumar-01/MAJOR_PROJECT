@@ -2,10 +2,9 @@ from datetime import datetime, timedelta
 from typing import Optional
 from passlib.context import CryptContext
 from jose import JWTError, jwt
-from fastapi import HTTPException, status, Depends
-from fastapi.security import HTTPBearer
-from fastapi.security.http import HTTPAuthorizationCredentials
+from fastapi import HTTPException, status, Depends, Request
 from sqlalchemy.orm import Session
+from models import user
 from database.db import get_db
 
 # Security configuration
@@ -15,9 +14,6 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 # Password hashing context
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-# HTTP Bearer security scheme for extracting tokens
-security = HTTPBearer()
 
 
 def hash_password(password: str) -> str:
@@ -89,64 +85,79 @@ def decode_access_token(token: str) -> Optional[dict]:
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+
+    request: Request,
+
     db: Session = Depends(get_db)
 ):
     """
     Dependency function to get the current authenticated user.
-    
-    Extracts and validates JWT token from Authorization header,
-    then retrieves the corresponding user from the database.
-    
-    Args:
-        credentials: HTTP Bearer credentials from Authorization header
-        db: Database session dependency
-        
-    Returns:
-        User object if valid token
-        
-    Raises:
-        HTTPException: If token is missing, invalid, expired, or user not found
+
+    Extracts JWT token from HttpOnly cookie,
+    validates it, then retrieves user from database.
     """
-    token = credentials.credentials
-    
-    # Decode the token
+
+    token = request.cookies.get("access_token")
+
+    if not token:
+
+        raise HTTPException(
+
+            status_code=status.HTTP_401_UNAUTHORIZED,
+
+            detail="Not authenticated"
+        )
+
+    # Decode token
     payload = decode_access_token(token)
+
     if not payload:
+
         raise HTTPException(
+
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token",
-            headers={"WWW-Authenticate": "Bearer"}
+
+            detail="Invalid or expired token"
         )
-    
-    # Extract user ID from token claims
+
+    # Extract user ID
     user_id = payload.get("sub")
+
     if not user_id:
+
         raise HTTPException(
+
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token claims",
-            headers={"WWW-Authenticate": "Bearer"}
+
+            detail="Invalid token claims"
         )
-    
+
     try:
+
         user_id = int(user_id)
+
     except ValueError:
+
         raise HTTPException(
+
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token claims",
-            headers={"WWW-Authenticate": "Bearer"}
+
+            detail="Invalid token claims"
         )
-    
-    # Import User here to avoid circular imports
+
+    # Import User to avoid circular imports
     from models.user import User
-    
-    # Fetch user from database
-    user = db.query(User).filter(User.id == user_id).first()
+
+    user = db.query(User).filter(
+        User.id == user_id
+    ).first()
+
     if not user:
+
         raise HTTPException(
+
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found",
-            headers={"WWW-Authenticate": "Bearer"}
+
+            detail="User not found"
         )
-    
     return user

@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
+from models import user
 from database.db import get_db
 from models.user import User
 from schemas.user_schema import UserCreate, UserLogin, UserResponse
@@ -48,7 +49,7 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
 
 
 @router.post("/login")
-async def login(login_data: UserLogin, db: Session = Depends(get_db)):
+async def login(login_data: UserLogin, response: Response, db: Session = Depends(get_db)):
     """
     User login endpoint.
     
@@ -81,8 +82,30 @@ async def login(login_data: UserLogin, db: Session = Depends(get_db)):
     
     # Create and return JWT token
     access_token = create_access_token(data={"sub": str(user.id)})
+    response.set_cookie(
+
+    key="access_token",
+
+    value=access_token,
+
+    httponly=True,
+
+    secure=False,
+
+    samesite="lax",
+
+    path="/"
+)
     return {
-        "access_token": access_token,
-        "token_type": "bearer",
-        "user": UserResponse.from_orm(user)
+
+    "message": "Login successful",
+
+    "user": {
+
+        "id": user.id,
+
+        "name": user.name,
+
+        "email": user.email
     }
+}

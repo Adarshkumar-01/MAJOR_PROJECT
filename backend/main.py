@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from database.db import Base, engine, SessionLocal
 from models import User, Concept, Submission, Mastery
 from routes.auth_routes import router as auth_router
@@ -35,6 +36,20 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.add_middleware(
+
+    CORSMiddleware,
+
+    allow_origins=[
+        "http://localhost:5173"
+    ],
+
+    allow_credentials=True,
+
+    allow_methods=["*"],
+
+    allow_headers=["*"],
+)
 
 # Startup event to seed database
 @app.on_event("startup")
