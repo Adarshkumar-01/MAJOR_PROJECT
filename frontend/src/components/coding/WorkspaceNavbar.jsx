@@ -1,44 +1,145 @@
-function WorkspaceNavbar() {
+import { useNavigate }
+from "react-router-dom"
 
+
+
+function WorkspaceNavbar({
+
+  autosaveStatus,
+
+  onSubmit,
+
+  submitting,
+
+  conceptTitle,
+
+  difficulty,
+
+  conceptId
+}){
+  const navigate = useNavigate()
+  console.log({
+
+  conceptTitle,
+
+  difficulty
+})
   return (
 
     <div className="glass-card px-6 py-4 flex items-center justify-between">
 
       {/* Left */}
 
-      <div>
 
-        <h1 className="text-2xl font-bold">
+<div className="flex items-center gap-8">
 
-          Adaptive Practice
-        </h1>
+  {/* Back Button */}
 
-        <p className="text-gray-400 text-sm mt-1">
+  <button
 
-          Java Programming Workspace
-        </p>
+    onClick={() =>
+      navigate(`/learn/${conceptId}`)
+    }
 
-      </div>
+    className="
+      px-5 py-3
+      rounded-2xl
+      bg-white/5
+      border border-white/10
+      hover:bg-white/10
+      transition-all
+      text-sm
+      font-medium
+      backdrop-blur-xl
+    "
+  >
+
+    ← Learn
+
+  </button>
+
+  {/* Concept Info */}
+
+  <div>
+
+    <h2 className="text-2xl font-bold text-white">
+
+      {conceptTitle}
+
+    </h2>
+
+    <p className="text-cyan-400 text-sm mt-1">
+
+      {difficulty} Difficulty
+
+    </p>
+
+  </div>
+
+  {/* Workspace Label */}
+
+  <div className="hidden md:block">
+
+    <p className="text-gray-400 text-sm uppercase tracking-widest">
+
+      Adaptive Coding Workspace
+
+    </p>
+
+  </div>
+
+</div>
 
       {/* Right */}
 
-      <div className="flex items-center gap-4">
+      {/* Right */}
 
-        <div className="text-sm text-gray-400">
+<div className="flex items-center gap-5">
 
-          Autosave Disabled
-        </div>
+  <div className="text-right">
 
-        <button
+    <p className="text-sm text-cyan-300">
 
-          className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 font-semibold hover:opacity-90 transition-all"
-        >
+      {autosaveStatus}
 
-          Submit Code
-        </button>
+    </p>
 
-      </div>
+    <p className="text-xs text-gray-500">
 
+      Draft protected
+
+    </p>
+
+  </div>
+
+  <button
+
+    onClick={onSubmit}
+
+    disabled={submitting}
+
+    className="
+      px-6 py-3
+      rounded-2xl
+      font-semibold
+      bg-gradient-to-r
+      from-cyan-500
+      to-purple-500
+      hover:scale-105
+      transition-all
+      shadow-lg shadow-cyan-500/20
+    "
+  >
+
+    {
+      submitting
+      ? "Submitting..."
+      : "Submit Code"
+    }
+
+  </button>
+
+</div>
     </div>
   )
 }

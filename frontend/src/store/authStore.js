@@ -6,6 +6,8 @@ const useAuthStore = create((set) => ({
 
   isAuthenticated: false,
 
+  authLoading: true,
+
   login: (userData) => set({
 
     user: userData,
@@ -18,6 +20,20 @@ const useAuthStore = create((set) => ({
     user: null,
 
     isAuthenticated: false,
+  }),
+
+  setAuthLoading: (value) => set({
+
+    authLoading: value,
+  }),
+
+  restoreSession: (userData) => set({
+
+    user: userData,
+
+    isAuthenticated: true,
+
+    authLoading: false,
   }),
 }))
 

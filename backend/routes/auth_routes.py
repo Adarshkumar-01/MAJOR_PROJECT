@@ -4,7 +4,7 @@ from models import user
 from database.db import get_db
 from models.user import User
 from schemas.user_schema import UserCreate, UserLogin, UserResponse
-from services.auth_service import hash_password, verify_password, create_access_token
+from services.auth_service import hash_password, verify_password, create_access_token,get_current_user
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -109,3 +109,17 @@ async def login(login_data: UserLogin, response: Response, db: Session = Depends
         "email": user.email
     }
 }
+@router.get("/me")
+def get_me(
+
+    current_user = Depends(get_current_user)
+):
+
+    return {
+
+        "id": current_user.id,
+
+        "name": current_user.name,
+
+        "email": current_user.email
+    }

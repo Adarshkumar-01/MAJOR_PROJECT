@@ -16,16 +16,38 @@ router = APIRouter(prefix="/concepts", tags=["concepts"])
 
 # Pydantic schemas for concept responses
 class ConceptResponse(BaseModel):
-    """Schema for concept response."""
+    """
+    Schema for detailed concept response.
+    """
 
     id: int
+
     language: str
+
     topic: str
-    explanation: str
-    example_code: str
+
     difficulty: str
 
+    explanation: str | None = None
+
+    detailed_explanation: str | None = None
+
+    syntax_explanation: str | None = None
+
+    theory_examples: str | None = None
+
+    key_points: str | None = None
+
+    common_mistakes: str | None = None
+
+    quiz_questions: str | None = None
+
+    example_code: str | None = None
+
+    adaptive_learning: dict | None = None
+
     class Config:
+
         from_attributes = True
 
 
@@ -130,14 +152,37 @@ async def get_concept(
     return {
 
     "id": concept.id,
+
     "language": concept.language,
+
     "topic": concept.topic,
 
     "difficulty": concept.difficulty,
 
     "explanation": concept.explanation,
 
-    "example_code": concept.example_code,
+    "detailed_explanation":
+        concept.detailed_explanation,
 
-    "adaptive_learning": adaptive_content
+    "syntax_explanation":
+        concept.syntax_explanation,
+
+    "theory_examples":
+        concept.theory_examples,
+
+    "key_points":
+        concept.key_points,
+
+    "common_mistakes":
+        concept.common_mistakes,
+
+    "quiz_questions":
+        concept.quiz_questions,
+
+    "example_code":
+        concept.example_code,
+
+    "adaptive_learning":
+        adaptive_content
+
 }

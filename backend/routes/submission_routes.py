@@ -2,6 +2,7 @@ from unittest import result
 import json
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from database import db
 from models import mastery
 from database.db import SessionLocal
 from schemas.submission_schemas import CodeSubmission
@@ -85,6 +86,8 @@ def submit_code(
     )
 
     # 6️⃣ Fetch or Create Mastery
+# 6️⃣ Fetch or Create Mastery
+
     mastery = db.query(Mastery).filter(
         Mastery.user_id == current_user.id,
         Mastery.concept_id == data.concept_id
@@ -103,12 +106,75 @@ def submit_code(
         db.commit()
         db.refresh(mastery)
 
-    # 7️⃣ Increase Attempts
+# 7️⃣ Increase Attempts
+
     mastery.attempts += 1
 
-    # 8️⃣ Adaptive Scoring
+# ---------------------------
+# 🔥 UPDATE PROBLEM PROGRESS
+# ---------------------------
 
-    if error_text == "":
+    progress = db.query(ProblemProgress).filter(
+        ProblemProgress.user_id == current_user.id,
+        ProblemProgress.concept_id == data.concept_id
+    ).first()
+
+# Create if not exists
+
+    if not progress:
+
+        progress = ProblemProgress(
+            user_id=current_user.id,
+            concept_id=data.concept_id,
+            easy_solved=0,
+            medium_solved=0,
+            hard_solved=0,
+            total_attempts=0
+        )
+
+        db.add(progress)
+        db.commit()
+        db.refresh(progress)
+
+# Increase attempts
+
+    progress.total_attempts += 1
+
+# Detect difficulty
+
+    difficulty = getattr(
+        data,
+        "difficulty",
+        "easy"
+    ).lower()
+
+# Duplicate completion protection
+
+    already_completed = (
+
+        (
+             difficulty == "easy"
+            and progress.easy_solved >= 1
+        )
+
+        or
+
+        (
+            difficulty == "medium"
+            and progress.medium_solved >= 1
+        )
+
+        or
+
+        (
+             difficulty == "hard"
+            and progress.hard_solved >= 1
+        )
+    )
+
+# 8️⃣ Adaptive Scoring
+
+    if error_text == "" and not already_completed:
 
         if mastery.mastery_score < 30:
             mastery.mastery_score += 40
@@ -130,24 +196,71 @@ def submit_code(
         else:
             mastery.mastery_score -= 20
 
-    mastery.mastery_score = max(0, min(100, mastery.mastery_score))
+    mastery.mastery_score = max(
+        0,
+        min(100, mastery.mastery_score)
+        )
 
-    # 9️ Feedback System
+# Update solved count ONLY if correct
 
     if error_text == "":
-        feedback = "✅ Correct! Great job."
-    elif "error:" in error_text:
-        feedback = "⚠ Compilation error. Check syntax carefully."
-    else:
-        feedback = "❌ Runtime error. Check logic and inputs."
 
-    # 🧠 AI Review
-    ai_feedback = generate_ai_review(
-        code=data.code,
-        error=error_text,
-        concept=concept_obj.topic
+    # EASY
+
+        if (
+            difficulty == "easy"
+            and progress.easy_solved == 0
+        ):
+
+            progress.easy_solved = 1
+
+    # MEDIUM
+
+        elif (
+            difficulty == "medium"
+            and progress.medium_solved == 0
+        ):
+
+            progress.medium_solved = 1
+
+    # HARD
+
+        elif (
+            difficulty == "hard"
+            and progress.hard_solved == 0
+        ):
+
+            progress.hard_solved = 1
+
+    db.commit()
+    # 9️⃣ Feedback System
+
+    if error_text == "":
+
+        feedback = "✅ Correct! Great job."
+
+    elif "error:" in error_text:
+
+        feedback = (
+        "⚠ Compilation error. "
+        "Check syntax carefully."
     )
-    # Generate hints only when code fails
+
+    else:
+
+        feedback = (
+        "❌ Runtime error. "
+        "Check logic and inputs."
+    )
+    # 🧠 AI Review
+
+    ai_feedback = generate_ai_review(
+    code=data.code,
+    error=error_text,
+    concept=concept_obj.topic
+    )
+    # 💡 Hint Generation
+
     hints = None
 
     if error_text != "":
@@ -158,53 +271,12 @@ def submit_code(
             concept=concept_obj.topic,
             mastery_score=mastery.mastery_score
         )
-# ---------------------------
-# 🔥 UPDATE PROBLEM PROGRESS
-# ---------------------------
-
-    progress = db.query(ProblemProgress).filter(
-        ProblemProgress.user_id == current_user.id,
-        ProblemProgress.concept_id == data.concept_id
-    ).first()
-
-# Create if not exists
-    if not progress:
-        progress = ProblemProgress(
-            user_id=current_user.id,
-            concept_id=data.concept_id,
-            easy_solved=0,
-            medium_solved=0,
-            hard_solved=0,
-            total_attempts=0
-        )
-        db.add(progress)
-        db.commit()
-        db.refresh(progress)
-
-# Increase attempts
-    progress.total_attempts += 1
-
-# Detect difficulty (IMPORTANT ⚠️)
-# You MUST have difficulty in request OR derive it
-    difficulty = getattr(data, "difficulty", "easy")  # fallback
-
-# Update solved count ONLY if correct
-    if error_text == "":
-        if difficulty == "easy":
-            progress.easy_solved += 1
-        elif difficulty == "medium":
-            progress.medium_solved += 1
-        elif difficulty == "hard":
-            progress.hard_solved += 1
-
-    db.commit()
-
     # 🔟 Recommendation
 
     practice_completed = (
-    progress.easy_solved >= 2
-    or progress.medium_solved >= 3
-    or progress.hard_solved >= 4
+    progress.easy_solved >= 1
+    and progress.medium_solved >= 1
+    and progress.hard_solved >= 1
 )
 
     if mastery.mastery_score >= 70 and practice_completed:
@@ -356,6 +428,29 @@ def submit_code(
 
         "practice_completed": practice_completed
     },
+    "analysis":
+    json.loads(
+        submission.analysis_json
+    )
+    if submission.analysis_json
+    else None,
+
+"ai_review":
+    submission.ai_review,
+
+"optimization":
+    json.loads(
+        submission.optimization_json
+    )
+    if submission.optimization_json
+    else None,
+
+"plagiarism":
+    json.loads(
+        submission.plagiarism_json
+    )
+    if submission.plagiarism_json
+    else None,
 
     "decision": decision
 }

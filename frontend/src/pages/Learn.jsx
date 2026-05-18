@@ -6,16 +6,27 @@ import { motion } from "framer-motion"
 
 import GlassCard from "../components/common/GlassCard"
 
-import CodeBlock from "../components/learning/CodeBlock"
+import LearnSection from "../components/learning/LearnSection"
+
+import QuizCard from "../components/learning/QuizCard"
 
 import useConceptStore from "../store/conceptStore"
 
 import { getConceptById }
 from "../api/conceptApi"
 
+import { useSearchParams }
+from "react-router-dom"
+
 function Learn() {
 
   const { conceptId } = useParams()
+  const [searchParams] =
+  useSearchParams()
+
+  const level =
+  searchParams.get("level")
+  || "easy"
 
   const {
 
@@ -80,11 +91,54 @@ function Learn() {
     )
   }
 
+  let quizzes = []
+
+  try {
+
+    quizzes =
+      JSON.parse(
+        concept.quiz_questions || "[]"
+      )
+
+  } catch {
+
+    quizzes = []
+  }
+  const adaptiveTips = {
+
+  easy: {
+
+    title:
+      "Beginner Guidance",
+
+    content:
+      "Focus on understanding the basic idea slowly. Don't worry about optimization yet."
+  },
+
+  medium: {
+
+    title:
+      "Practical Understanding",
+
+    content:
+      "Focus on applying the concept in real coding scenarios and problem solving."
+  },
+
+  hard: {
+
+    title:
+      "Advanced Insight",
+
+    content:
+      "Focus on edge cases, optimization, memory behavior, and interview-level understanding."
+  }
+}
+
   return (
 
     <div className="space-y-8">
 
-      {/* Header */}
+      {/* Hero */}
 
       <motion.div
 
@@ -102,43 +156,111 @@ function Learn() {
 
         <p className="text-gray-400 mt-3 text-lg">
 
-          Difficulty:
-          {" "}
-          {concept.difficulty}
+          Learn Java programming concepts
+          step by step.
         </p>
+        <p className="text-cyan-400 text-sm mt-2">
+
+              Adaptive Level:{" "}{level}
+      </p>
 
       </motion.div>
 
-      {/* Explanation */}
+      {/* Detailed Explanation */}
 
-      <GlassCard>
+      <LearnSection title="Detailed Explanation">
 
-        <h2 className="text-2xl font-bold mb-5">
+        {concept.detailed_explanation}
 
-          Concept Explanation
-        </h2>
+      </LearnSection>
 
-        <p className="text-gray-300 leading-8 whitespace-pre-line">
+      {/* Syntax */}
 
-          {concept.explanation}
-        </p>
+      <LearnSection title="Syntax Explanation">
 
-      </GlassCard>
+        {concept.syntax_explanation}
 
-      {/* Example */}
+      </LearnSection>
 
-      <GlassCard>
+      {/* Theory Examples */}
 
-        <h2 className="text-2xl font-bold mb-5">
+      <LearnSection title="Theory Examples">
 
-          Example Code
-        </h2>
+        {concept.theory_examples}
 
-        <CodeBlock
-          code={concept.example_code}
-        />
+      </LearnSection>
 
-      </GlassCard>
+      {/* Key Points */}
+
+      <LearnSection title="Key Points">
+
+        {concept.key_points}
+
+      </LearnSection>
+
+      {/* Common Mistakes */}
+
+      <LearnSection title="Common Mistakes">
+
+        {concept.common_mistakes}
+
+      </LearnSection>
+      {/* Adaptive Learning Guidance */}
+
+<GlassCard className="space-y-4">
+
+  <h2 className="text-3xl font-bold text-cyan-400">
+
+    {
+      adaptiveTips[level]?.title
+    }
+
+  </h2>
+
+  <p className="text-gray-300 leading-8 text-lg">
+
+    {
+      adaptiveTips[level]?.content
+    }
+
+  </p>
+
+</GlassCard>
+
+      {/* Quiz */}
+
+      {
+
+        quizzes.length > 0 && (
+
+          <div className="space-y-5">
+
+            <h2 className="text-4xl font-bold">
+
+              Quick Quiz
+            </h2>
+
+            {
+
+              quizzes.map(
+
+                (quiz, index) => (
+
+                  <QuizCard
+
+                    key={index}
+
+                    quiz={quiz}
+
+                    index={index}
+                  />
+                )
+              )
+            }
+
+          </div>
+        )
+      }
 
       {/* CTA */}
 
@@ -168,7 +290,7 @@ function Learn() {
             className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 font-semibold hover:opacity-90 transition-all"
           >
 
-            Try Coding
+            Start Coding
           </Link>
 
         </div>

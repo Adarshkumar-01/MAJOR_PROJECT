@@ -4,7 +4,6 @@ from models.concept import Concept
 
 
 def is_concept_unlocked(db, user_id, concept_id):
-
     concepts = db.query(Concept).order_by(
         Concept.order_index
     ).all()
@@ -33,9 +32,9 @@ def is_concept_unlocked(db, user_id, concept_id):
         hard_done = progress.hard_solved if progress else 0
 
         practice_completed = (
-            easy_done >= 2
-            or medium_done >= 3
-            or hard_done >= 4
+            easy_done >= 1
+            and medium_done >= 1
+            and hard_done >= 1
         )
 
         if c.id == concept_id:

@@ -1,4 +1,7 @@
-function AIActionBar() {
+function AIActionBar({
+
+  onOpenDrawer
+}) {
 
   const buttons = [
 
@@ -13,18 +16,28 @@ function AIActionBar() {
 
     <div className="glass-card px-6 py-5 flex items-center gap-4">
 
-      {buttons.map((btn) => (
+      {
 
-        <button
+        buttons.map((btn) => (
 
-          key={btn}
+          <button
 
-          className="px-5 py-2 rounded-xl bg-white/10 border border-white/10 hover:bg-white/20 transition-all"
-        >
+            key={btn}
 
-          {btn}
-        </button>
-      ))}
+            onClick={() =>
+
+              onOpenDrawer(btn)
+            }
+
+            className="px-5 py-2 rounded-xl bg-white/10 border border-white/10 hover:bg-white/20 transition-all"
+          >
+
+            {btn}
+
+          </button>
+        ))
+      }
+
     </div>
   )
 }

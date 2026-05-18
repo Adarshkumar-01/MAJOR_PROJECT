@@ -17,3 +17,18 @@ export const getUnlockStatus = async () => {
 
   return response.data
 }
+export const getAdaptiveProblem = async(
+
+  conceptId,
+
+  sameLevel = false
+
+) =>{
+
+    const response = await api.get(
+
+     `/adaptive/next-problem/${conceptId}?same_level=${sameLevel}`
+    )
+
+    return response.data
+}

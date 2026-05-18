@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from database import db
+from models import concept
 from database.db import SessionLocal
 
 from services.auth_service import get_current_user
@@ -10,6 +12,7 @@ from services.progression_service import is_concept_unlocked
 from models.mastery import Mastery
 from models.problem_progress import ProblemProgress
 from models.concept import Concept
+from models.problem_progress import ProblemProgress
 
 router = APIRouter(
     prefix="/adaptive",
@@ -28,6 +31,7 @@ def get_db():
 @router.get("/next-problem/{concept_id}")
 def get_next_problem(
     concept_id: int,
+    same_level: bool = False,
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
@@ -65,58 +69,117 @@ def get_next_problem(
         if mastery else 0
     )
 
-    # ✅ Practice Progress
-    progress = db.query(ProblemProgress).filter(
-        ProblemProgress.user_id == current_user.id,
-        ProblemProgress.concept_id == concept_id
+    # ✅ Practice Progress    # ✅ Practice Progress
+
+    progress = db.query(
+        ProblemProgress
+    ).filter(
+
+    ProblemProgress.user_id
+    == current_user.id,
+
+    ProblemProgress.concept_id
+    == concept_id
+
     ).first()
 
-    easy_done = progress.easy_solved if progress else 0
-    medium_done = progress.medium_solved if progress else 0
-    hard_done = progress.hard_solved if progress else 0
+# Create progress if missing
 
-    # ✅ Adaptive Difficulty Engine
+    if not progress:
 
-    if easy_done < 2:
+        progress = ProblemProgress(
+
+        user_id=current_user.id,
+
+        concept_id=concept_id,
+
+        easy_solved=0,
+
+        medium_solved=0,
+
+        hard_solved=0,
+
+        total_attempts=0
+    )
+
+    db.add(progress)
+
+    db.commit()
+
+    db.refresh(progress)
+
+    easy_done = progress.easy_solved
+    medium_done = progress.medium_solved
+    hard_done = progress.hard_solved
+
+# ✅ Adaptive Difficulty Flow
+
+    if easy_done < 1:
+
         difficulty = "easy"
 
-    elif medium_done < 3:
+    elif medium_done < 1:
+
         difficulty = "medium"
 
-    elif hard_done < 4:
+    elif hard_done < 1:
+
         difficulty = "hard"
 
     else:
+
         difficulty = "completed"
 
-    # ✅ All practice completed
+    current_difficulty = difficulty
+
+    # Keep same difficulty if requested
+
+    if same_level:
+
+        difficulty = current_difficulty
+
+# ✅ All practice completed
+
     if difficulty == "completed":
 
         return {
-            "message": "All required problems solved for this concept.",
-            "next_step": "Move to next concept"
-        }
 
-    # ✅ Generate adaptive problem
+        "completed": True,
+
+        "message":
+
+        "🎉 Concept completed successfully.",
+
+        "next_step":
+
+        "Move to next concept"
+    }
+
+# ✅ Generate adaptive problem
+
     adaptive_problem = generate_adaptive_problem(
-        concept=concept.topic,
-        mastery_score=mastery_score,
-        difficulty=difficulty
-    )
+
+    concept.topic,
+
+    difficulty
+)
 
     return {
 
-        "concept": concept.topic,
+    "concept": concept.topic,
 
-        "mastery_score": mastery_score,
+    "mastery_score": mastery_score,
 
-        "difficulty": difficulty,
+    "difficulty": difficulty,
 
-        "practice_progress": {
-            "easy": easy_done,
-            "medium": medium_done,
-            "hard": hard_done
-        },
+    "practice_progress": {
 
-        "adaptive_problem": adaptive_problem
-    }
+        "easy": easy_done,
+
+        "medium": medium_done,
+
+        "hard": hard_done
+    },
+
+    "adaptive_problem": adaptive_problem
+}

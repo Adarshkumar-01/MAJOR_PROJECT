@@ -1,10 +1,64 @@
 import GlassCard from "../common/GlassCard"
 
-function ProblemPanel() {
+function ProblemPanel({
+
+  problem,
+
+  loading
+}) {
+
+  if (loading) {
+
+    return (
+
+      <GlassCard className="h-full flex items-center justify-center">
+
+        <div className="text-gray-400 text-lg">
+
+          Loading adaptive problem...
+        </div>
+
+      </GlassCard>
+    )
+  }
+  if (problem?.completed) {
 
   return (
 
-    <GlassCard className="h-full">
+    <div className="glass-card p-8 space-y-5">
+
+      <h2 className="text-3xl font-bold text-green-400">
+
+        🎉 Concept Completed
+      </h2>
+
+      <p className="text-gray-300 leading-7">
+
+        {problem.message}
+      </p>
+
+    </div>
+  )
+}
+
+  if (!problem) {
+
+    return (
+
+      <GlassCard className="h-full flex items-center justify-center">
+
+        <div className="text-red-400 text-lg">
+
+          No problem available
+        </div>
+
+      </GlassCard>
+    )
+  }
+
+  return (
+
+    <GlassCard className="h-full overflow-y-auto">
 
       {/* Title */}
 
@@ -12,84 +66,77 @@ function ProblemPanel() {
 
         <h2 className="text-2xl font-bold">
 
-          Two Sum Problem
+          {problem.title}
         </h2>
 
         <p className="text-sm text-cyan-400 mt-2">
 
-          Difficulty: Easy
+          Difficulty:
+          {" "}
+          {problem.difficulty}
         </p>
 
       </div>
 
       {/* Description */}
 
-      <div className="space-y-5 text-gray-300 leading-7">
+      <div className="mb-6">
 
-        <div>
+        <h3 className="font-semibold text-white mb-3">
 
-          <h3 className="font-semibold text-white mb-2">
+          Problem Statement
+        </h3>
 
-            Description
-          </h3>
+        <p className="text-gray-300 whitespace-pre-line leading-7">
 
-          <p>
+          {problem.description}
+        </p>
 
-            Given an array of integers and a target value,
-            return indices of the two numbers such that they
-            add up to the target.
-          </p>
+      </div>
 
-        </div>
+      {/* Expected Output */}
 
-        {/* Example */}
+      <div className="mb-6">
 
-        <div>
+        <h3 className="font-semibold text-white mb-3">
 
-          <h3 className="font-semibold text-white mb-2">
+          Expected Output
+        </h3>
 
-            Example
-          </h3>
+        <pre className="bg-black/30 rounded-xl p-4 text-green-300 overflow-x-auto">
 
-          <pre className="bg-black/30 rounded-xl p-4 text-sm overflow-x-auto">
+{problem.expected_output}
+        </pre>
 
-Input:
-nums = [2,7,11,15]
-target = 9
+      </div>
 
-Output:
-[0,1]
-          </pre>
+      {/* Constraints */}
 
-        </div>
+      <div>
 
-        {/* Constraints */}
+        <h3 className="font-semibold text-white mb-3">
 
-        <div>
+          Constraints
+        </h3>
 
-          <h3 className="font-semibold text-white mb-2">
+        <ul className="list-disc list-inside space-y-2 text-gray-300">
 
-            Constraints
-          </h3>
+          {
 
-          <ul className="list-disc list-inside space-y-2">
+            problem.constraints?.map(
 
-            <li>
-              Array length ≥ 2
-            </li>
+              (item, index) => (
 
-            <li>
-              Exactly one valid solution exists
-            </li>
+                <li key={index}>
 
-            <li>
-              Time complexity target:
-              O(n)
-            </li>
+                  {item}
 
-          </ul>
+                </li>
+              )
+            )
+          }
 
-        </div>
+        </ul>
 
       </div>
 

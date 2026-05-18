@@ -15,6 +15,18 @@ class Concept(Base):
     language = Column(String(50), default="Java", nullable=False)
     topic = Column(String(255), nullable=False, index=True)
     explanation = Column(Text, nullable=False)
+    detailed_explanation = Column(Text)
+
+    syntax_explanation = Column(Text)
+
+    theory_examples = Column(Text)
+
+    key_points = Column(Text)
+
+    common_mistakes = Column(Text)
+
+    quiz_questions = Column(Text)
+
     example_code = Column(Text, nullable=False)
     difficulty = Column(String(50), nullable=False)  # Easy, Medium, Hard
     order_index = Column(Integer, nullable=False)
