@@ -6,9 +6,10 @@ from fastapi import HTTPException, status, Depends, Request
 from sqlalchemy.orm import Session
 from models import user
 from database.db import get_db
+from config import JWT_SECRET_KEY
 
 # Security configuration
-SECRET_KEY = "your-secret-key-change-in-production"
+SECRET_KEY = JWT_SECRET_KEY
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
