@@ -3,8 +3,10 @@ import random
 
 from models import concept
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "deepseek-coder:6.7b"
+from config import (
+    OLLAMA_URL,
+    MODEL_NAME
+)
 
 
 def generate_adaptive_problem(
@@ -31,7 +33,7 @@ def generate_adaptive_problem(
 
         "🎉 Concept completed successfully."
     }
-    # =========================
+# =========================
 # VARIABLES
 # =========================
 
@@ -43,68 +45,162 @@ def generate_adaptive_problem(
 
             {
 
-            "title":
-            "Store Student Age",
+                "title":
+                "Store Student Age",
 
-            "description":
+                "description":
 
-            """
-            Write a Java program to store
-            a student's age in a variable
-            and print it.
-            """,
+                """
+                Write a Java program to store
+                a student's age in a variable
+                and print it.
+                """,
 
-            "expected_output":
+                "expected_output":
 
-            """
+                """
 Age: 18
-            """
+                """
             },
 
             {
 
-            "title":
-            "Add Two Numbers",
+                "title":
+                "Add Two Numbers",
 
-            "description":
+                "description":
 
-            """
-            Write a Java program to store
-            two numbers in variables
-            and print their sum.
-            """,
+                """
+                Write a Java program to store
+                two numbers in variables
+                and print their sum.
+                """,
 
-            "expected_output":
+                "expected_output":
 
-            """
+                """
 Sum: 30
-            """
+                """
             },
 
             {
 
-            "title":
-            "Store Student Marks",
+                "title":
+                "Store Student Marks",
 
-            "description":
+                "description":
 
-            """
-            Write a Java program to store
-            student marks in a variable
-            and print them.
-            """,
+                """
+                Write a Java program to store
+                student marks in a variable
+                and print them.
+                """,
 
-            "expected_output":
+                "expected_output":
 
-            """
+                """
 Marks: 95
-            """
+                """
             }
         ]
 
-        selected_problem = random.choice(
-        easy_problems
-    )
+            selected_problem = random.choice(
+            easy_problems
+            )
+
+        elif difficulty == "Medium":
+
+            medium_problems = [
+
+            {
+
+                "title":
+                "Temperature Converter",
+
+                "description":
+
+                """
+                Write a Java program to convert
+                Celsius to Fahrenheit using variables.
+                """,
+
+                "expected_output":
+
+                """
+Fahrenheit: 98.6
+                """
+            },
+
+            {
+
+                "title":
+                "Simple Interest Calculator",
+
+                "description":
+
+                """
+                Write a Java program to calculate
+                simple interest using variables.
+                """,
+
+                "expected_output":
+
+                """
+Simple Interest: 200
+                """
+            }
+        ]
+
+            selected_problem = random.choice(
+            medium_problems
+        )
+
+        else:
+
+            hard_problems = [
+
+            {
+
+                "title":
+                "Salary Breakdown",
+
+                "description":
+
+                """
+                Write a Java program to calculate
+                gross salary using variables.
+                """,
+
+                "expected_output":
+
+                """
+Gross Salary: 55000
+                """
+            },
+
+            {
+
+                "title":
+                "Student Result Analyzer",
+
+                "description":
+
+                """
+                Write a Java program to calculate
+                average marks using variables.
+                """,
+
+                "expected_output":
+
+                """
+Average: 82
+                """
+            }
+        ]
+
+            selected_problem = random.choice(
+            hard_problems
+            )
 
         return {
 
@@ -131,220 +227,13 @@ public class Main {
         """,
 
         "expected_output":
-        selected_problem["expected_output"],
+            selected_problem["expected_output"],
 
         "constraints": [
 
             "Use variables properly",
 
             "Print formatted output"
-        ]
-    }
-
-    elif difficulty == "Medium":
-
-        medium_problems = [
-
-        {
-
-            "title":
-            "Temperature Converter",
-
-            "description":
-
-            """
-            Write a Java program to convert
-            Celsius to Fahrenheit using variables.
-            """,
-
-            "expected_output":
-
-            """
-Fahrenheit: 98.6
-            """
-        },
-
-        {
-
-            "title":
-            "Simple Interest Calculator",
-
-            "description":
-
-            """
-            Write a Java program to calculate
-            simple interest using variables.
-            """,
-
-            "expected_output":
-
-            """
-Simple Interest: 200
-            """
-        },
-
-        {
-
-            "title":
-            "Area of Rectangle",
-
-            "description":
-
-            """
-            Write a Java program to calculate
-            area of rectangle using variables.
-            """,
-
-            "expected_output":
-
-            """
-Area: 50
-            """
-        }
-    ]
-
-        selected_problem = random.choice(
-        medium_problems
-    )
-
-        return {
-
-        "title":
-        selected_problem["title"],
-
-        "difficulty":
-        difficulty,
-
-        "description":
-        selected_problem["description"],
-
-        "starter_code":
-
-        """
-public class Main {
-
-    public static void main(String[] args) {
-
-        // Write your code here
-
-    }
-}
-        """,
-
-        "expected_output":
-        selected_problem["expected_output"],
-
-        "constraints": [
-
-            "Use variables properly",
-
-            "Use meaningful calculations"
-        ]
-    }
-    else:
-
-        hard_problems = [
-
-        {
-
-            "title":
-            "Salary Breakdown",
-
-            "description":
-
-            """
-            Write a Java program to calculate
-            gross salary using basic pay,
-            bonus, and deductions.
-            """,
-
-            "expected_output":
-
-            """
-Gross Salary: 55000
-            """
-        },
-
-        {
-
-            "title":
-            "Compound Expression Calculator",
-
-            "description":
-
-            """
-            Write a Java program to evaluate
-            a complex mathematical expression
-            using variables.
-            """,
-
-            "expected_output":
-
-            """
-Result: 145
-            """
-        },
-
-        {
-
-            "title":
-            "Student Result Analyzer",
-
-            "description":
-
-            """
-            Write a Java program to calculate
-            total marks, average, and percentage
-            using multiple variables.
-            """,
-
-            "expected_output":
-
-            """
-Average: 82
-Percentage: 82%
-            """
-        }
-    ]
-
-    selected_problem = random.choice(
-        hard_problems
-    )
-
-    return {
-
-        "title":
-        selected_problem["title"],
-
-        "difficulty":
-        difficulty,
-
-        "description":
-        selected_problem["description"],
-
-        "starter_code":
-
-        """
-public class Main {
-
-    public static void main(String[] args) {
-
-        // Write your code here
-
-    }
-}
-        """,
-
-        "expected_output":
-        selected_problem["expected_output"],
-
-        "constraints": [
-
-            "Use multiple variables",
-
-            "Write optimized calculations",
-
-            "Display formatted output"
         ]
     }
     # =========================
