@@ -183,7 +183,7 @@ ollama --version
 Pull required model:
 
 ```bash
-ollama pull llama3
+ollama pull deepseek-coder:6.7b
 ```
 
 Start Ollama:
@@ -371,6 +371,7 @@ This project is for educational and development purposes.
 
 # 👨‍💻 Contributors
 
-- Sourabh Verma (Project Owner)
-- Frontend Developer
-- AI Developer
+- SOURABH VERMA (BACKEND & INTREGATION)
+- ANUSHA GOVINDA (AI DEVELOPER)
+- ADARSH KUMAR     (BLOCK CHAIN INTREGATION & TESTING)
+- RAMYA VALMIKI     (FRONTEND DEVELOPER)
