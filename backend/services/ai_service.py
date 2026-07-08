@@ -1,7 +1,9 @@
 import requests
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "deepseek-coder:6.7b"
+from config import (
+    OLLAMA_URL,
+    MODEL_NAME
+)
 
 
 def generate_ai_review(code: str, error: str, concept: str):

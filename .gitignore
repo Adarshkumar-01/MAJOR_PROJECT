@@ -2,7 +2,7 @@
 # =========================
 # PYTHON BACKEND
 # =========================
-
+backend/.env
 __pycache__/
 *.pyc
 *.pyo
@@ -11,7 +11,7 @@ __pycache__/
 .env
 venv/
 project/
-.env.*
+
 
 # =========================
 # DATABASE

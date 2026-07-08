@@ -2,13 +2,10 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+from config import DATABASE_URL
 
 # Database connection URL
 # Format: mysql+pymysql://username:password@host/database_name
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "mysql+pymysql://root:Aa1%40Aa1%40@localhost/adaptive_tutor"
-)
 
 # Create SQLAlchemy engine
 # pool_pre_ping=True ensures connections are alive before using them
