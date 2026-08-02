@@ -2,6 +2,7 @@ from unittest import result
 import json
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from models.practice_problem import PracticeProblem
 from database import db
 from models import mastery
 from database.db import SessionLocal
@@ -23,6 +24,7 @@ from services.code_explanation_service import explain_code
 from models.problem_progress import ProblemProgress
 from services.progression_service import is_concept_unlocked
 from services.decision_engine_service import decide_next_action
+from services.submission_pipeline_service import process_submission
 
 
 router = APIRouter()
@@ -45,12 +47,19 @@ def submit_code(
 
     # 1️⃣ Validate concept
     concept_obj = db.query(Concept).filter(Concept.id == data.concept_id).first()
-
     if not concept_obj:
-        return {"error": "Invalid concept_id"}
+            return {"error": "Invalid concept_id"}
+    problem = db.query(PracticeProblem).filter(
+    PracticeProblem.id == data.question_id
+    ).first()
 
-    # 2️⃣ Concept Lock System
-   # 2️⃣ Centralized Progression Check
+    if not problem:
+        return {
+        "error": "Invalid question_id"
+        }
+
+
+
 
     if not is_concept_unlocked(
         db,
@@ -62,31 +71,84 @@ def submit_code(
     }
 
     # 3️⃣ Execute Code
-    result = execute_java_code(data.code)
-    code_explanation = explain_code(data.code)
-    plagiarism_result = detect_plagiarism(
-    db,
-    current_user.id,
-    data.code
-)
 
+    result = process_submission(
+    db=db,
+    current_user=current_user,
+    data=data
+)
     output_text = result["output"]
     error_text = result["error"]
     execution_time = result["execution_time_ms"]
     compile_time = result["compile_time_ms"]
+    expected_output = (
+    problem.expected_output.strip()
+    if problem.expected_output
+    else ""
+)
+
+    actual_output = (
+    output_text.strip()
+    if output_text
+    else ""
+)
+
+    is_correct = (
+    error_text == ""
+    and actual_output == expected_output
+)
+    is_correct = (
+    error_text == ""
+    and
+    output_text.strip() == problem.expected_output.strip()
+)
 
     # 4️⃣ Performance Analysis (AI + Static Hybrid)
-    time_complexity = evaluate_performance(data.code)
-    algorithm_detected = detect_algorithm(data.code)
-    optimization = suggest_optimization(algorithm_detected, time_complexity)
+    if is_correct:
+
+        code_explanation = explain_code(data.code)
+
+        plagiarism_result = detect_plagiarism(
+        db,
+        current_user.id,
+        data.code
+        )
+
+        time_complexity = evaluate_performance(data.code)
+
+        algorithm_detected = detect_algorithm(data.code)
+
+        optimization = suggest_optimization(
+        algorithm_detected,
+        time_complexity
+        )
+
+        ai_feedback = generate_ai_review(
+        code=data.code,
+        error=error_text,
+        concept=concept_obj.topic
+        )
+
+    else:
+
+        code_explanation = None
+
+        plagiarism_result = {
+        "status": "Skipped"
+    }
+
+        time_complexity = "Unknown"
+
+        algorithm_detected = "Unknown"
+
+        optimization = {}
+
+        ai_feedback = None
     # 5️⃣ Structural Code Analysis
     analysis_result = analyze_java_code(
         code=data.code,
         execution_error=error_text
     )
-
-    # 6️⃣ Fetch or Create Mastery
-# 6️⃣ Fetch or Create Mastery
 
     mastery = db.query(Mastery).filter(
         Mastery.user_id == current_user.id,
@@ -174,7 +236,7 @@ def submit_code(
 
 # 8️⃣ Adaptive Scoring
 
-    if error_text == "" and not already_completed:
+    if is_correct and not already_completed:
 
         if mastery.mastery_score < 30:
             mastery.mastery_score += 40
@@ -203,7 +265,7 @@ def submit_code(
 
 # Update solved count ONLY if correct
 
-    if error_text == "":
+    if is_correct:
 
     # EASY
 
@@ -235,7 +297,7 @@ def submit_code(
     db.commit()
     # 9️⃣ Feedback System
 
-    if error_text == "":
+    if is_correct:
 
         feedback = "✅ Correct! Great job."
 
@@ -254,11 +316,7 @@ def submit_code(
     )
     # 🧠 AI Review
 
-    ai_feedback = generate_ai_review(
-    code=data.code,
-    error=error_text,
-    concept=concept_obj.topic
-    )
+    
     # 💡 Hint Generation
 
     hints = None
@@ -307,10 +365,10 @@ def submit_code(
         # 🔥 Adaptive Decision Engine
 
     decision = decide_next_action(
-        is_correct=(error_text == ""),
-        mastery_score=mastery.mastery_score,
-        attempts=mastery.attempts,
-        practice_completed=practice_completed
+    is_correct=is_correct,
+    mastery_score=mastery.mastery_score,
+    attempts=mastery.attempts,
+    practice_completed=practice_completed
 )
 
     # 11️⃣ Store Submission

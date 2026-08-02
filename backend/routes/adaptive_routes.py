@@ -8,6 +8,8 @@ from database.db import SessionLocal
 from services.auth_service import get_current_user
 from services.adaptive_service import generate_adaptive_problem
 from services.progression_service import is_concept_unlocked
+from models.practice_problem import PracticeProblem
+from services.question_generator_service import generate_question
 
 from models.mastery import Mastery
 from models.problem_progress import ProblemProgress
@@ -157,14 +159,63 @@ def get_next_problem(
 
 # ✅ Generate adaptive problem
 
-    adaptive_problem = generate_adaptive_problem(
-
-    concept.topic,
-
-    difficulty
+    problem = (
+        db.query(PracticeProblem)
+        .filter(
+        PracticeProblem.concept_id == concept_id,
+        PracticeProblem.difficulty == difficulty,
+        PracticeProblem.is_active == True
+    )
+        .order_by(PracticeProblem.id)
+        .first()
 )
 
+    if not problem:
+
+        generated = generate_question(
+        concept=concept.topic,
+        difficulty=difficulty
+    )
+
+        problem = PracticeProblem(
+        concept_id=concept_id,
+        difficulty=difficulty,
+        question=generated["question"],
+        hint=generated["hint"],
+        sample_input=generated["sample_input"],
+        sample_output=generated["sample_output"],
+        expected_output=generated["expected_output"],
+        hidden_test_cases=str(generated["hidden_test_cases"]),
+        source="ai"
+    )
+
+        db.add(problem)
+        db.commit()
+        db.refresh(problem)
+
+    adaptive_problem = {
+
+    "title": problem.question,
+
+    "description": problem.question,
+
+    "hint": problem.hint,
+
+    "starter_code": "",
+
+    "constraints": [],
+
+    "expected_output": problem.expected_output,
+
+    "sample_input": problem.sample_input,
+
+    "sample_output": problem.sample_output,
+
+    "difficulty": difficulty
+}
     return {
+
+    "question_id": problem.id,
 
     "concept": concept.topic,
 
@@ -181,5 +232,5 @@ def get_next_problem(
         "hard": hard_done
     },
 
-    "adaptive_problem": adaptive_problem
+      **adaptive_problem
 }
