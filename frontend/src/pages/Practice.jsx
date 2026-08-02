@@ -121,20 +121,18 @@ useEffect(() => {
     try {
 
       setSubmitting(true)
-
+      console.log("Current Problem:", currentProblem);
+      console.log("Question ID:", currentProblem?.question_id);
       const result =
         await submitCode({
+    question_id: currentProblem.question_id,
 
-            concept_id: Number(
-            conceptId
-        ),
+    concept_id: Number(conceptId),
 
-        code,
+    code,
 
-        difficulty:
-        currentProblem.difficulty
+    difficulty: currentProblem.difficulty
 })
-
       console.log(result)
       setSubmissionResult(
         result
@@ -164,6 +162,7 @@ useEffect(() => {
         conceptId,
         sameLevel
       )
+      console.log("Practice API Response:", data)
 if (data.completed) {
 
   setProblem({
@@ -176,7 +175,7 @@ if (data.completed) {
 } else {
 
   setProblem(
-    data.adaptive_problem
+    data
   )
 }
 
@@ -280,7 +279,6 @@ console.log(currentProblem)
 
 difficulty={
   currentProblem
-    ?.adaptive_problem
     ?.difficulty
 }
   conceptId={conceptId}

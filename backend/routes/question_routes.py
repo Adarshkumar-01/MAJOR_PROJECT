@@ -6,7 +6,7 @@ from models.concept import Concept
 from models.mastery import Mastery
 from services.question_generator_service import generate_question
 from services.adaptive_difficulty_service import get_difficulty
-
+from models.practice_problem import PracticeProblem
 router = APIRouter()
 
 
@@ -68,13 +68,83 @@ def get_practice_question(
     difficulty = get_difficulty(mastery_score)
 
     # Generate AI question
-    question = generate_question(
-        concept=weak_concept,
-        difficulty=difficulty
+    # Check existing questions in database
+
+    problem = (
+        db.query(PracticeProblem)
+        .filter(
+            PracticeProblem.concept_id == concept_id,
+            PracticeProblem.difficulty == difficulty,
+            PracticeProblem.is_active == True
     )
+        .order_by(PracticeProblem.id)
+        .first()
+)
+    # No cached question found
+
+
+    if problem:
+
+        return {
+
+        "question_id": problem.id,
+
+        "concept": weak_concept,
+
+        "difficulty": difficulty,
+
+        "question": {
+
+            "question": problem.question,
+
+            "hint": problem.hint,
+
+            "sample_input": problem.sample_input,
+
+            "sample_output": problem.sample_output
+
+        }
+
+    }
+
+    generated = generate_question(
+
+        concept=weak_concept,
+
+        difficulty=difficulty
+
+)
+    new_problem = PracticeProblem(
+
+    concept_id=concept_id,
+
+    difficulty=difficulty,
+
+    question=generated["question"],
+
+    hint=generated["hint"],
+
+    sample_input=generated["sample_input"],
+
+    sample_output=generated["sample_output"],
+
+    expected_output=generated["expected_output"],
+
+    hidden_test_cases=str(
+        generated["hidden_test_cases"]
+    ),
+
+    source="ai"
+)
+    db.add(new_problem)
+
+    db.commit()
+
+    db.refresh(new_problem)
 
     return {
+        "question_id": new_problem.id,
         "concept": weak_concept,
         "difficulty": difficulty,
-        "question": question
+        "question": generated
     }
