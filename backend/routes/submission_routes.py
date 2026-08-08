@@ -2,17 +2,17 @@ from unittest import result
 import json
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from models.practice_problem import PracticeProblem
 from database import db
-from models import mastery
 from database.db import SessionLocal
 from schemas.submission_schemas import CodeSubmission
-from services.auth_service import get_current_user
-from services.java_executor import execute_java_code
+from models.practice_problem import PracticeProblem
+from models import mastery
+from models.problem_progress import ProblemProgress
 from models.submission import Submission
 from models.mastery import Mastery
 from models.concept import Concept
 from models.badge import Badge
+from models.solved_question import SolvedQuestion
 from services.ai_service import generate_ai_review
 from services.code_analysis_service import analyze_java_code
 from services.performance_engine import evaluate_performance
@@ -21,10 +21,12 @@ from services.optimization_service import suggest_optimization
 from services.hint_generator_service import generate_hint
 from services.plagiarism_service import detect_plagiarism
 from services.code_explanation_service import explain_code
-from models.problem_progress import ProblemProgress
+from services.auth_service import get_current_user
+from services.java_executor import execute_java_code
 from services.progression_service import is_concept_unlocked
 from services.decision_engine_service import decide_next_action
 from services.submission_pipeline_service import process_submission
+
 
 
 router = APIRouter()
@@ -40,6 +42,7 @@ def get_db():
 
 @router.post("/submit-code")
 def submit_code(
+
     data: CodeSubmission,
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
@@ -58,7 +61,12 @@ def submit_code(
         "error": "Invalid question_id"
         }
 
+    # Check if this question was already solved by this user
 
+    already_solved = db.query(SolvedQuestion).filter(
+        SolvedQuestion.user_id == current_user.id,
+        SolvedQuestion.question_id == data.question_id
+    ).first()
 
 
     if not is_concept_unlocked(
@@ -97,53 +105,9 @@ def submit_code(
     error_text == ""
     and actual_output == expected_output
 )
-    is_correct = (
-    error_text == ""
-    and
-    output_text.strip() == problem.expected_output.strip()
-)
 
-    # 4️⃣ Performance Analysis (AI + Static Hybrid)
-    if is_correct:
 
-        code_explanation = explain_code(data.code)
 
-        plagiarism_result = detect_plagiarism(
-        db,
-        current_user.id,
-        data.code
-        )
-
-        time_complexity = evaluate_performance(data.code)
-
-        algorithm_detected = detect_algorithm(data.code)
-
-        optimization = suggest_optimization(
-        algorithm_detected,
-        time_complexity
-        )
-
-        ai_feedback = generate_ai_review(
-        code=data.code,
-        error=error_text,
-        concept=concept_obj.topic
-        )
-
-    else:
-
-        code_explanation = None
-
-        plagiarism_result = {
-        "status": "Skipped"
-    }
-
-        time_complexity = "Unknown"
-
-        algorithm_detected = "Unknown"
-
-        optimization = {}
-
-        ai_feedback = None
     # 5️⃣ Structural Code Analysis
     analysis_result = analyze_java_code(
         code=data.code,
@@ -167,6 +131,7 @@ def submit_code(
         db.add(mastery)
         db.commit()
         db.refresh(mastery)
+       
 
 # 7️⃣ Increase Attempts
 
@@ -236,7 +201,7 @@ def submit_code(
 
 # 8️⃣ Adaptive Scoring
 
-    if is_correct and not already_completed:
+    if (is_correct and not already_completed and not already_solved):
 
         if mastery.mastery_score < 30:
             mastery.mastery_score += 40
@@ -265,7 +230,7 @@ def submit_code(
 
 # Update solved count ONLY if correct
 
-    if is_correct:
+    if is_correct and not already_solved:
 
     # EASY
 
@@ -294,7 +259,15 @@ def submit_code(
 
             progress.hard_solved = 1
 
-    db.commit()
+    if is_correct and not already_solved:
+
+        solved = SolvedQuestion(
+        user_id=current_user.id,
+        question_id=data.question_id
+    )
+
+        db.add(solved)
+        db.commit()
     # 9️⃣ Feedback System
 
     if is_correct:
@@ -388,23 +361,24 @@ def submit_code(
 
         execution_time=execution_time,
 
-        ai_review=ai_feedback,
+        ai_review=  None,
 
         analysis_json=json.dumps(analysis_result),
 
-        optimization_json=json.dumps(optimization),
+        optimization_json=None,
 
-        plagiarism_json=json.dumps(plagiarism_result),
+        plagiarism_json=None,
 
         hints_json=json.dumps(hints),
 
-        algorithm_detected=algorithm_detected,
+        algorithm_detected=None,
 
-        time_complexity=time_complexity
+        time_complexity=None,
 )
 
     db.add(submission)
     db.commit()
+    db.refresh(submission)
 
     # 12️⃣ Badge System
 
@@ -510,5 +484,6 @@ def submit_code(
     if submission.plagiarism_json
     else None,
 
-    "decision": decision
+    "decision": decision,
+    "duplicate_submission": already_solved is not None,
 }
