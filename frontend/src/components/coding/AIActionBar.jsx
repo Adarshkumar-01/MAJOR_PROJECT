@@ -4,13 +4,11 @@ function AIActionBar({
 }) {
 
   const buttons = [
-
     "Analysis",
-
     "AI Review",
-
+    "Optimization",
     "Plagiarism"
-  ]
+]
 
   return (
 

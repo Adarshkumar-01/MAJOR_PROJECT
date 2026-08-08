@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect,useState } from "react"
 
 import { useParams } from "react-router-dom"
 
@@ -17,7 +17,11 @@ import usePracticeStore from "../store/practiceStore"
 import { getAdaptiveProblem }
 from "../api/adaptiveApi"
 
-import { submitCode }
+import { submitCode,
+    generateAIReview,
+    generateAnalysis,
+    generateOptimization,
+    generatePlagiarism}
 from "../api/submissionApi"
 
 import AIDrawer
@@ -38,9 +42,22 @@ from "../components/coding/DecisionPanel"
 import ProgressTracker
 from "../components/coding/ProgressTracker"
 
+import OptimizationPanel
+from "../components/coding/drawers/OptimizationPanel"
+
+
 function Practice() {
 
   const { conceptId } = useParams()
+  const [aiReview, setAiReview] = useState(null)
+  const [generatingReview, setGeneratingReview] = useState(false)
+  const [analysis, setAnalysis] = useState(null)
+  const [generatingAnalysis, setGeneratingAnalysis] = useState(false)
+  const [optimization, setOptimization] = useState(null)
+  const [generatingOptimization, setGeneratingOptimization] = useState(false)
+  const [plagiarism, setPlagiarism] = useState(null)
+  const [generatingPlagiarism, setGeneratingPlagiarism] = useState(false)
+
 
   const {
 
@@ -137,7 +154,10 @@ useEffect(() => {
       setSubmissionResult(
         result
       )
-
+      setAiReview(null)
+      setAnalysis(null)
+      setOptimization(null)
+      setPlagiarism(null)
 
     } catch (err) {
 
@@ -149,6 +169,164 @@ useEffect(() => {
     }
 }
 
+const handleGenerateAIReview = async () => {
+
+    console.log("GENERATE AI REVIEW CLICKED")
+    console.log("Submission Result:", submissionResult)
+    console.log(
+        "Submission ID:",
+        submissionResult?.submission_id
+    )
+
+    if (!submissionResult?.submission_id) {
+        console.error("NO SUBMISSION ID")
+        return
+    }
+
+    try {
+
+        setGeneratingReview(true)
+
+        console.log("Calling AI Review API...")
+
+        const data = await generateAIReview(
+            submissionResult.submission_id
+        )
+
+        console.log("AI Review Response:", data)
+
+        setAiReview(data.ai_review)
+
+    } catch (error) {
+
+        console.error(
+            "AI Review Error:",
+            error
+        )
+
+    } finally {
+
+        setGeneratingReview(false)
+    }
+}
+
+
+const handleGenerateAnalysis = async () => {
+
+    console.log("GENERATE ANALYSIS CLICKED")
+
+    if (!submissionResult?.submission_id) {
+
+        console.error("NO SUBMISSION ID")
+
+        return
+    }
+
+    try {
+
+        setGeneratingAnalysis(true)
+
+        const data = await generateAnalysis(
+            submissionResult.submission_id
+        )
+
+        console.log(
+            "Analysis Response:",
+            data
+        )
+
+        setAnalysis(data.analysis)
+
+    } catch (error) {
+
+        console.error(
+            "Analysis Error:",
+            error
+        )
+
+    } finally {
+
+        setGeneratingAnalysis(false)
+    }
+}
+
+const handleGenerateOptimization = async () => {
+
+    console.log("GENERATE OPTIMIZATION CLICKED")
+
+    if (!submissionResult?.submission_id) {
+
+        console.error("NO SUBMISSION ID")
+
+        return
+    }
+
+    try {
+
+        setGeneratingOptimization(true)
+
+        const data = await generateOptimization(
+            submissionResult.submission_id
+        )
+
+        console.log(
+            "Optimization Response:",
+            data
+        )
+
+        setOptimization(data.optimization)
+
+    } catch (error) {
+
+        console.error(
+            "Optimization Error:",
+            error
+        )
+
+    } finally {
+
+        setGeneratingOptimization(false)
+    }
+}
+
+const handleGeneratePlagiarism = async () => {
+
+    console.log("GENERATE PLAGIARISM CLICKED")
+
+    if (!submissionResult?.submission_id) {
+
+        console.error("NO SUBMISSION ID")
+
+        return
+    }
+
+    try {
+
+        setGeneratingPlagiarism(true)
+
+        const data = await generatePlagiarism(
+            submissionResult.submission_id
+        )
+
+        console.log(
+            "Plagiarism Response:",
+            data
+        )
+
+        setPlagiarism(data.plagiarism)
+
+    } catch (error) {
+
+        console.error(
+            "Plagiarism Error:",
+            error
+        )
+
+    } finally {
+
+        setGeneratingPlagiarism(false)
+    }
+}
   // Fetch Adaptive Problem
 
   const fetchProblem = async (  sameLevel = false) => {
@@ -213,19 +391,19 @@ if (data.completed) {
 
     case "Analysis":
 
-      return (
+    return (
 
         <AnalysisPanel
 
-          analysis={
-            submissionResult.analysis
-          }
+            analysis={analysis}
 
-          optimization={
-            submissionResult.optimization
-          }
+            generating={generatingAnalysis}
+
+            onGenerate={handleGenerateAnalysis}
+
         />
-      )
+
+    )
 
     case "AI Review":
 
@@ -233,23 +411,38 @@ if (data.completed) {
 
         <AIReviewPanel
 
-            review={
-            submissionResult.ai_review
-            }
+        review={aiReview}
+
+        generating={generatingReview}
+
+        onGenerate={handleGenerateAIReview}
+
         />
         )
+    case "Optimization":
 
+    return (
+
+        <OptimizationPanel
+
+            optimization={optimization}
+
+            generating={generatingOptimization}
+
+            onGenerate={handleGenerateOptimization}
+
+        />
+
+    )
     case "Plagiarism":
 
-        return (
-
+    return (
         <PlagiarismPanel
-
-            plagiarism={
-            submissionResult.plagiarism
-            }
+            plagiarism={plagiarism}
+            generating={generatingPlagiarism}
+            onGenerate={handleGeneratePlagiarism}
         />
-        )
+    )
 
     default:
 
@@ -390,3 +583,4 @@ difficulty={
 }
 
 export default Practice
+

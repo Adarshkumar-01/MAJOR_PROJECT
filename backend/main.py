@@ -24,6 +24,10 @@ from routes.explain_route import router as explain_router
 from routes.analysis_routes import router as analysis_router
 from routes.ai_review_routes import router as ai_review_router
 from routes.plagiarism_routes import router as plagiarism_router
+from routes.submission_ai_routes import router as submission_ai_router
+from routes.submission_analysis_routes import router as submission_analysis_router
+from routes.submission_optimization_routes import router as submission_optimization_router
+from routes.submission_plagiarism_routes import router as submission_plagiarism_router
 
 
 # Create all database tables
@@ -84,6 +88,12 @@ app.include_router(explain_router)
 app.include_router(analysis_router)
 app.include_router(ai_review_router)
 app.include_router(plagiarism_router)
+app.include_router(submission_ai_router)
+app.include_router(submission_analysis_router)
+app.include_router(submission_optimization_router)
+app.include_router(submission_plagiarism_router)
+
+
 
 @app.get("/health")
 async def health_check():
