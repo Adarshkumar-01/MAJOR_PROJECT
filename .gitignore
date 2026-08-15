@@ -1,0 +1,72 @@
+
+# =========================
+# PYTHON BACKEND
+# =========================
+backend/.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.env
+venv/
+project/
+
+
+# =========================
+# DATABASE
+# =========================
+
+*.db
+*.sqlite3
+
+# =========================
+# FASTAPI / PYTHON CACHE
+# =========================
+
+.pytest_cache/
+.mypy_cache/
+
+# =========================
+# NODE / FRONTEND
+# =========================
+
+frontend/node_modules/
+
+frontend/dist/
+
+# =========================
+# VITE
+# =========================
+
+frontend/.vite/
+
+# =========================
+# OS FILES
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+# IDE FILES
+# =========================
+
+.vscode/
+.idea/
+
+# =========================
+# LOG FILES
+# =========================
+
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# =========================
+# BUILD FILES
+# =========================
+
+build/
+dist/
