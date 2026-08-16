@@ -1,7 +1,7 @@
 from datetime import datetime
 from sqlalchemy import Column, Integer, String, Text, DateTime
 from sqlalchemy.orm import relationship
-from database.db import Base
+from ..database.db import Base
 
 
 class Concept(Base):

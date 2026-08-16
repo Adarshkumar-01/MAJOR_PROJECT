@@ -1,5 +1,5 @@
 import difflib
-from models.submission import Submission
+from ..models.submission import Submission
 
 
 def detect_plagiarism(db, user_id, code):

@@ -1,6 +1,6 @@
-from models.mastery import Mastery
-from models.problem_progress import ProblemProgress
-from models.concept import Concept
+from ..models.mastery import Mastery
+from ..models.problem_progress import ProblemProgress
+from ..models.concept import Concept
 
 
 def is_concept_unlocked(db, user_id, concept_id):

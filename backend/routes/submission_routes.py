@@ -2,30 +2,31 @@ from unittest import result
 import json
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from database import db
-from database.db import SessionLocal
-from schemas.submission_schemas import CodeSubmission
-from models.practice_problem import PracticeProblem
-from models import mastery
-from models.problem_progress import ProblemProgress
-from models.submission import Submission
-from models.mastery import Mastery
-from models.concept import Concept
-from models.badge import Badge
-from models.solved_question import SolvedQuestion
-from services.ai_service import generate_ai_review
-from services.code_analysis_service import analyze_java_code
-from services.performance_engine import evaluate_performance
-from services.algorithm_detection_service import detect_algorithm
-from services.optimization_service import suggest_optimization
-from services.hint_generator_service import generate_hint
-from services.plagiarism_service import detect_plagiarism
-from services.code_explanation_service import explain_code
-from services.auth_service import get_current_user
-from services.java_executor import execute_java_code
-from services.progression_service import is_concept_unlocked
-from services.decision_engine_service import decide_next_action
-from services.submission_pipeline_service import process_submission
+from ..database import db
+from ..database.db import SessionLocal
+from ..schemas.submission_schemas import CodeSubmission
+from ..models.practice_problem import PracticeProblem
+from ..models import mastery
+from ..models.problem_progress import ProblemProgress
+from ..models.submission import Submission
+from ..models.mastery import Mastery
+from ..models.concept import Concept
+from ..models.badge import Badge
+from ..models.solved_question import SolvedQuestion
+from ..services.ai_service import generate_ai_review
+from ..services.code_analysis_service import analyze_java_code
+from ..services.performance_engine import evaluate_performance
+from ..services.algorithm_detection_service import detect_algorithm
+from ..services.optimization_service import suggest_optimization
+from ..services.hint_generator_service import generate_hint
+from ..services.plagiarism_service import detect_plagiarism
+from ..services.code_explanation_service import explain_code
+from ..services.auth_service import get_current_user
+from ..services.java_executor import execute_java_code
+from ..services.progression_service import is_concept_unlocked
+from ..services.decision_engine_service import decide_next_action
+from ..services.submission_pipeline_service import process_submission
+from ..services.achievement_service import create_concept_mastered_achievement
 
 
 
@@ -310,6 +311,29 @@ def submit_code(
     and progress.hard_solved >= 1
 )
 
+    # 🔗 Blockchain Achievement Trigger
+    # Only fires once, the moment a concept becomes fully mastered -
+    # never on every correct submission.
+
+    blockchain_achievement = None
+
+    if mastery.mastery_score >= 70 and practice_completed:
+
+        record = create_concept_mastered_achievement(
+            db=db,
+            user_id=current_user.id,
+            concept_id=data.concept_id,
+            mastery_score=mastery.mastery_score,
+        )
+
+        blockchain_achievement = {
+            "achievement_type": record.achievement_type,
+            "achievement_hash": record.achievement_hash,
+            "tx_hash": record.tx_hash,
+            "block_number": record.block_number,
+            "status": record.status,
+        }
+
     if mastery.mastery_score >= 70 and practice_completed:
 
         recommendation = (
@@ -486,4 +510,6 @@ def submit_code(
 
     "decision": decision,
     "duplicate_submission": already_solved is not None,
+
+    "blockchain_achievement": blockchain_achievement,
 }

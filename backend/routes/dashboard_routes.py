@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from database.db import SessionLocal
-from services.auth_service import get_current_user
-from services.dashboard_service import generate_dashboard
+from ..database.db import SessionLocal
+from ..services.auth_service import get_current_user
+from ..services.dashboard_service import generate_dashboard
 
 router = APIRouter()
 

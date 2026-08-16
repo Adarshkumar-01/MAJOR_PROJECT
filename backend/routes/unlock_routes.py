@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from database.db import SessionLocal
-from services.auth_service import get_current_user
-from services.progression_service import is_concept_unlocked
+from ..database.db import SessionLocal
+from ..services.auth_service import get_current_user
+from ..services.progression_service import is_concept_unlocked
 
-from models.mastery import Mastery
-from models.problem_progress import ProblemProgress
-from models.concept import Concept
+from ..models.mastery import Mastery
+from ..models.problem_progress import ProblemProgress
+from ..models.concept import Concept
 
 router = APIRouter(
     prefix="/progress",

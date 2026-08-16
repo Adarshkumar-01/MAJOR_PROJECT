@@ -41,6 +41,35 @@ function ProblemPanel({
   )
 }
 
+  if (problem?.error) {
+
+    return (
+
+      <GlassCard className="h-full flex flex-col items-center justify-center text-center px-6">
+
+        <div className="text-red-400 text-lg font-semibold">
+
+          {problem.error}
+        </div>
+
+        {problem.detail && (
+
+          <div className="text-gray-400 text-sm mt-3">
+
+            {problem.detail}
+          </div>
+        )}
+
+        <div className="text-gray-500 text-xs mt-4">
+
+          If this mentions AI generation, make sure Ollama is running
+          and OLLAMA_URL / MODEL_NAME are set correctly in the backend .env file.
+        </div>
+
+      </GlassCard>
+    )
+  }
+
   if (!problem) {
 
     return (

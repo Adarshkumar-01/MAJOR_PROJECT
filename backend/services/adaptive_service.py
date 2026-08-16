@@ -1,9 +1,9 @@
 import requests
 import random
 
-from models import concept
+from ..models import concept
 
-from config import (
+from ..config import (
     OLLAMA_URL,
     MODEL_NAME
 )

@@ -350,6 +350,15 @@ if (data.completed) {
     message: data.message
   })
 
+} else if (data.error) {
+
+  setProblem({
+
+    error: data.error,
+
+    detail: data.detail
+  })
+
 } else {
 
   setProblem(

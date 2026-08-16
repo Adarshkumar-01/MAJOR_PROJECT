@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from services.concept_teaching_service import generate_concept_explanation
-from services.example_generator_service import generate_examples
-from services.quiz_generator_service import generate_quiz
+from ..services.concept_teaching_service import generate_concept_explanation
+from ..services.example_generator_service import generate_examples
+from ..services.quiz_generator_service import generate_quiz
 
 router = APIRouter()
 

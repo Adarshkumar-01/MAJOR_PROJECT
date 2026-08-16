@@ -1,7 +1,7 @@
-from models.submission import Submission
-from models.mastery import Mastery
-from models.concept import Concept
-from models.badge import Badge
+from ..models.submission import Submission
+from ..models.mastery import Mastery
+from ..models.concept import Concept
+from ..models.badge import Badge
 
 
 def generate_dashboard(db, user_id):

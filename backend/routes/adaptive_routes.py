@@ -1,20 +1,20 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from database import db
-from models import concept
-from database.db import SessionLocal
+from ..database import db
+from ..models import concept
+from ..database.db import SessionLocal
 
-from services.auth_service import get_current_user
-from services.adaptive_service import generate_adaptive_problem
-from services.progression_service import is_concept_unlocked
-from models.practice_problem import PracticeProblem
-from services.question_generator_service import generate_question
+from ..services.auth_service import get_current_user
+from ..services.adaptive_service import generate_adaptive_problem
+from ..services.progression_service import is_concept_unlocked
+from ..models.practice_problem import PracticeProblem
+from ..services.question_generator_service import generate_question
 
-from models.mastery import Mastery
-from models.problem_progress import ProblemProgress
-from models.concept import Concept
-from models.problem_progress import ProblemProgress
+from ..models.mastery import Mastery
+from ..models.problem_progress import ProblemProgress
+from ..models.concept import Concept
+from ..models.problem_progress import ProblemProgress
 
 router = APIRouter(
     prefix="/adaptive",
@@ -176,6 +176,15 @@ def get_next_problem(
         concept=concept.topic,
         difficulty=difficulty
     )
+
+        if "error" in generated:
+            return {
+                "error": generated["error"],
+                "detail": generated.get(
+                    "detail",
+                    generated.get("raw_response", "")
+                )
+            }
 
         problem = PracticeProblem(
         concept_id=concept_id,

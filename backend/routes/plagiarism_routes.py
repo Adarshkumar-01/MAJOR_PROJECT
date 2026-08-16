@@ -3,11 +3,11 @@ import json
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from database.db import SessionLocal
+from ..database.db import SessionLocal
 
-from services.auth_service import get_current_user
+from ..services.auth_service import get_current_user
 
-from models.submission import Submission
+from ..models.submission import Submission
 
 router = APIRouter(
     prefix="/plagiarism",

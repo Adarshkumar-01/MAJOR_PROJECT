@@ -9,7 +9,7 @@ if not os.path.exists(TEMP_DIR):
     os.makedirs(TEMP_DIR)
 
 
-def execute_java_code(code: str):
+def execute_java_code(code: str, input_data: str = None):
 
     unique_id = uuid.uuid4().hex
     file_name = f"Main_{unique_id}.java"
@@ -57,9 +57,10 @@ def execute_java_code(code: str):
 
         run_process = subprocess.run(
             ["java", "-cp", TEMP_DIR, class_name],
+            input=input_data,
             capture_output=True,
             text=True,
-            timeout=5
+            timeout=10
         )
 
         run_end = time.perf_counter()

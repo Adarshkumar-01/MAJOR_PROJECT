@@ -3,11 +3,11 @@ import json
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from database.db import SessionLocal
-from models.submission import Submission
+from ..database.db import SessionLocal
+from ..models.submission import Submission
 
-from services.auth_service import get_current_user
-from services.optimization_service import suggest_optimization
+from ..services.auth_service import get_current_user
+from ..services.optimization_service import suggest_optimization
 
 
 router = APIRouter(

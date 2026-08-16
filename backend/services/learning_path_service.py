@@ -1,5 +1,5 @@
-from models.concept import Concept
-from models.mastery import Mastery
+from ..models.concept import Concept
+from ..models.mastery import Mastery
 
 
 def generate_learning_path(db, user_id):

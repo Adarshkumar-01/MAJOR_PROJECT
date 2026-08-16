@@ -1,11 +1,19 @@
 import requests
 
-from config import (
+from ..config import (
     OLLAMA_URL,
     MODEL_NAME
 )
 
 def generate_concept_explanation(concept: str, level: str):
+
+    # Quick config validation
+    if not OLLAMA_URL or not MODEL_NAME or OLLAMA_URL.strip().lower() in ("none", ""):
+        return (
+            "AI teaching failed: OLLAMA_URL or MODEL_NAME is not configured. "
+            "Start Ollama and set OLLAMA_URL and MODEL_NAME in backend .env."
+        )
+
 
     prompt = f"""
 You are an expert programming tutor.

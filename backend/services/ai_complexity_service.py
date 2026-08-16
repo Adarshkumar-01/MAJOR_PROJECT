@@ -1,12 +1,18 @@
 import requests
 import re
 
-from config import (
+from ..config import (
     OLLAMA_URL,
     MODEL_NAME
 )
 
 def ai_estimate_complexity(code: str):
+
+    # Quick config validation
+    if not OLLAMA_URL or not MODEL_NAME or OLLAMA_URL.strip().lower() in ("none", ""):
+        print("AI COMPLEXITY ERROR: OLLAMA_URL or MODEL_NAME not configured")
+        return None
+
 
     prompt = f"""
 Analyze the time complexity of the following Java code.

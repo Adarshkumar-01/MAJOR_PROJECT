@@ -1,5 +1,5 @@
-from models.mastery import Mastery
-from models.concept import Concept
+from ..models.mastery import Mastery
+from ..models.concept import Concept
 
 
 def generate_skill_graph(db, user_id):

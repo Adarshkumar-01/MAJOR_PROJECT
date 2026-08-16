@@ -12,7 +12,7 @@ from sqlalchemy import (
 
 from sqlalchemy.orm import relationship
 
-from database.db import Base
+from ..database.db import Base
 
 
 class PracticeProblem(Base):

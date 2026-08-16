@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from database.db import SessionLocal
-from services.leaderboard_service import generate_leaderboard
+from ..database.db import SessionLocal
+from ..services.leaderboard_service import generate_leaderboard
 
 router = APIRouter()
 

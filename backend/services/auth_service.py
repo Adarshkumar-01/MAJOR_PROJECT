@@ -4,9 +4,9 @@ from passlib.context import CryptContext
 from jose import JWTError, jwt
 from fastapi import HTTPException, status, Depends, Request
 from sqlalchemy.orm import Session
-from models import user
-from database.db import get_db
-from config import JWT_SECRET_KEY
+from ..models import user
+from ..database.db import get_db
+from ..config import JWT_SECRET_KEY
 
 # Security configuration
 SECRET_KEY = JWT_SECRET_KEY
@@ -147,7 +147,7 @@ def get_current_user(
         )
 
     # Import User to avoid circular imports
-    from models.user import User
+    from ..models.user import User
 
     user = db.query(User).filter(
         User.id == user_id

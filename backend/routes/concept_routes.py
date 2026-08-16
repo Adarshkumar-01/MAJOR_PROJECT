@@ -1,15 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from models import concept
-from models.mastery import Mastery
-from database.db import get_db
-from models.concept import Concept
-from models.user import User
-from services.auth_service import get_current_user
+from ..models import concept
+from ..models.mastery import Mastery
+from ..database.db import get_db
+from ..models.concept import Concept
+from ..models.user import User
+from ..services.auth_service import get_current_user
 from pydantic import BaseModel
 from typing import List
-from services.progression_service import is_concept_unlocked
-from services.adaptive_content_service import generate_adaptive_content
+from ..services.progression_service import is_concept_unlocked
+from ..services.adaptive_content_service import generate_adaptive_content
 
 router = APIRouter(prefix="/concepts", tags=["concepts"])
 

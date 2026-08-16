@@ -5,3 +5,5 @@ from .mastery import Mastery
 from .problem_progress import ProblemProgress
 from .practice_problem import PracticeProblem
 from .solved_question import SolvedQuestion
+from .badge import Badge
+from .blockchain_achievement import BlockchainAchievement

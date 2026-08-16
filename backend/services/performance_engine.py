@@ -1,5 +1,5 @@
-from services.time_complexity_service import estimate_time_complexity
-from services.ai_complexity_service import ai_estimate_complexity
+from ..services.time_complexity_service import estimate_time_complexity
+from ..services.ai_complexity_service import ai_estimate_complexity
 
 
 VALID_COMPLEXITIES = [

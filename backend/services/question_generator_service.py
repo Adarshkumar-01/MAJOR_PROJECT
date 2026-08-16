@@ -1,14 +1,19 @@
-from unittest import result
-from urllib import response
-
 import requests
 import json
-from config import (
+from ..config import (
     OLLAMA_URL,
     MODEL_NAME
 )
 
 def generate_question(concept: str, difficulty: str):
+
+    # Quick config validation
+    if not OLLAMA_URL or not MODEL_NAME or OLLAMA_URL.strip().lower() in ("none", ""):
+        return {
+            "error": "AI question generation failed: OLLAMA_URL or MODEL_NAME not configured.",
+            "detail": "Start Ollama and set OLLAMA_URL and MODEL_NAME in backend .env."
+        }
+
 
     prompt = f"""
 You are an expert Java programming tutor.
@@ -94,7 +99,11 @@ Rules:
 
     except Exception as e:
 
-        return f"AI question generation failed: {str(e)}"
+        return {
+
+            "error": "AI question generation failed",
+
+            "detail": str(e)
+        }
 
 
-print(generate_question("Variables","easy"))

@@ -1,6 +1,6 @@
-from models.mastery import Mastery
-from models.submission import Submission
-from models.concept import Concept
+from ..models.mastery import Mastery
+from ..models.submission import Submission
+from ..models.concept import Concept
 
 
 def generate_learning_analytics(db, user_id):

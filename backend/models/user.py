@@ -1,6 +1,6 @@
 from datetime import datetime
 from sqlalchemy import Column, Integer, String, DateTime, Index
-from database.db import Base
+from ..database.db import Base
 
 
 class User(Base):

@@ -1,8 +1,8 @@
 import json
 
-from database.db import SessionLocal
+from ..database.db import SessionLocal
 
-from models.concept import Concept
+from ..models.concept import Concept
 
 from scripts.learning_content.variables_content import variables_content
 from scripts.learning_content.data_types_content import data_types_content

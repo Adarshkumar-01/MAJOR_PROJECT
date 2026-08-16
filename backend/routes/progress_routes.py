@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from database.db import get_db
-from models import Concept, Mastery
-from models.problem_progress import ProblemProgress
-from services.auth_service import get_current_user
-from services.progression_service import is_concept_unlocked
+from ..database.db import get_db
+from ..models import Concept, Mastery
+from ..models.problem_progress import ProblemProgress
+from ..services.auth_service import get_current_user
+from ..services.progression_service import is_concept_unlocked
 
 router = APIRouter()
 
@@ -48,9 +48,9 @@ def get_progress(
         hard_done = progress.hard_solved if progress else 0
 
         practice_completed = (
-            easy_done >= 2
-            or medium_done >= 3
-            or hard_done >= 4
+            easy_done >= 1
+            and medium_done >= 1
+            and hard_done >= 1
         )
 
         unlocked = is_concept_unlocked(

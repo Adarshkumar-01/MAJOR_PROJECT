@@ -1,8 +1,8 @@
 
 
 from fastapi import APIRouter, Depends
-from services.code_explanation_service import explain_code
-from services.auth_service import get_current_user
+from ..services.code_explanation_service import explain_code
+from ..services.auth_service import get_current_user
 
 router = APIRouter()
 

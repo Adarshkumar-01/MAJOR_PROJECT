@@ -1,4 +1,4 @@
-from models.mastery import Mastery
+from ..models.mastery import Mastery
 
 
 def generate_leaderboard(db):

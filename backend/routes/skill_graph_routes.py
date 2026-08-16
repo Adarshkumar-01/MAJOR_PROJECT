@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from database.db import SessionLocal
-from services.auth_service import get_current_user
-from services.skill_graph_service import generate_skill_graph
+from ..database.db import SessionLocal
+from ..services.auth_service import get_current_user
+from ..services.skill_graph_service import generate_skill_graph
 
 router = APIRouter()
 

@@ -1,11 +1,19 @@
 import requests
 
-from config import (
+from ..config import (
     OLLAMA_URL,
     MODEL_NAME
 )
 
 def generate_examples(concept: str):
+
+    # Quick config validation
+    if not OLLAMA_URL or not MODEL_NAME or OLLAMA_URL.strip().lower() in ("none", ""):
+        return (
+            "Example generation failed: OLLAMA_URL or MODEL_NAME is not configured. "
+            "Start Ollama and set OLLAMA_URL and MODEL_NAME in backend .env."
+        )
+
 
     prompt = f"""
 You are a programming tutor.

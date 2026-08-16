@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from database.db import SessionLocal
-from models.submission import Submission
-from models.concept import Concept
+from ..database.db import SessionLocal
+from ..models.submission import Submission
+from ..models.concept import Concept
 
-from services.auth_service import get_current_user
-from services.performance_engine import evaluate_performance
-from services.algorithm_detection_service import detect_algorithm
+from ..services.auth_service import get_current_user
+from ..services.performance_engine import evaluate_performance
+from ..services.algorithm_detection_service import detect_algorithm
 
 
 router = APIRouter(

@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, ForeignKey, DateTime
 from sqlalchemy.sql import func
 
-from database.db import Base
+from ..database.db import Base
 
 
 class SolvedQuestion(Base):

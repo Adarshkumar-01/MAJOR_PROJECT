@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from models.concept import Concept
+from ..models.concept import Concept
 
 
 def seed_concepts(db: Session):
